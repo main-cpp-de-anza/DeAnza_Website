@@ -3,6 +3,7 @@ import registrationCard from '../assets/registration-card.png'
 import transferringCard from '../assets/transferring-card.png'
 import vtaCard from '../assets/vta-card.png'
 import campusMapCard from '../assets/campus-map-card.png'
+import campusJobCard from '../assets/campus-job-card.png'
 
 const cards = [
   [
@@ -33,6 +34,13 @@ const cards = [
     campusMapCard,
     'De Anza campus map',
   ],
+  [
+    null,
+    'Campus Job',
+    'Explore on-campus job opportunities and how to apply.',
+    campusJobCard,
+    'Campus student employment',
+  ],
 ]
 
 export default function Home() {
@@ -49,7 +57,7 @@ export default function Home() {
       <section className="card-grid" aria-label="Student resources">
         {cards.map(([to, title, description, image, alt]) => (
           <InfoCard
-            key={to}
+            key={to ?? title}
             to={to}
             title={title}
             description={description}
