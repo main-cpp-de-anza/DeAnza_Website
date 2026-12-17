@@ -1,3 +1,18 @@
+# Local-only files
 docs
 .vercel
 .env
+
+# AI agent files (kept local, never committed)
+AGENTS.md
+AGENT_NOTES.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.agents/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+.github/copilot-instructions.md

@@ -1,0 +1,19 @@
+.vta-how-to-apply-heading {
+  margin-top: 2.5rem;
+}
+
+.vta-directions-link {
+  display: inline-block;
+  margin: 1rem 0;
+  font-weight: 500;
+}
+
+/* Note: .guide-section p (global.css) is more specific and sets the size and color. */
+.vta-student-id-note {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--accent);
+  margin-top: 2rem;
+}

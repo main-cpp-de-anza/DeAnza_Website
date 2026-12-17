@@ -1,0 +1,42 @@
+.home-page {
+  padding: 0.5rem 0 9rem;
+}
+
+.home-hero {
+  max-width: 945px;
+  margin: 0 auto 5rem;
+  text-align: center;
+}
+
+.home-hero-intro {
+  color: var(--ink-muted);
+  font-size: 1.15rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.resource-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+@media (max-width: 1000px) {
+  .resource-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .resource-card-grid {
+    grid-template-columns: 1fr;
+  }
+}

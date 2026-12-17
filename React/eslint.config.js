@@ -16,9 +16,10 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.test.jsx'],
+    // Vitest globals (enabled by `globals: true` in vite.config.js).
+    files: ['**/*.test.{js,jsx}', 'src/testSetup.js'],
     languageOptions: {
-      globals: { test: 'readonly', expect: 'readonly' },
+      globals: { ...globals.node, ...globals.vitest },
     },
   },
 ])

@@ -1,23 +1,12 @@
-import { Route, Routes } from 'react-router-dom'
-import Layout from './components/Layout'
-import AboutUs from './pages/AboutUs'
-import CampusMap from './pages/CampusMap'
-import Home from './pages/Home'
-import Registration from './pages/Registration'
-import Transferring from './pages/Transferring'
-import VtaCard from './pages/VtaCard'
+import { HashRouter } from 'react-router-dom'
+import AppRoutes from './AppRoutes'
 
-function page(Component) {
-  return <Layout><Component /></Layout>
-}
-
+// HashRouter (URLs like /#/registration) is used so the site works on static
+// hosts (GitHub Pages) without server rewrites.
 export default function App() {
-  return <Routes>
-    <Route path="/" element={page(Home)} />
-    <Route path="/registration" element={page(Registration)} />
-    <Route path="/transferring" element={page(Transferring)} />
-    <Route path="/vta-card" element={page(VtaCard)} />
-    <Route path="/campus-map" element={page(CampusMap)} />
-    <Route path="/about" element={page(AboutUs)} />
-  </Routes>
+  return (
+    <HashRouter>
+      <AppRoutes />
+    </HashRouter>
+  )
 }

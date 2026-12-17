@@ -1,0 +1,66 @@
+/* Wider than the default .page-container column. */
+.campus-map-page {
+  --page-width: 1054px;
+  padding-top: 4rem;
+  padding-bottom: 8rem;
+}
+
+.campus-map-intro {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.campus-map-intro p {
+  color: var(--ink-muted);
+  font-size: 1.1rem;
+}
+
+.campus-map-locations-title {
+  font-family: var(--font-serif);
+  color: var(--accent);
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.campus-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.campus-map-links {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campus-map-links a {
+  display: block;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  white-space: nowrap;
+}
+
+.campus-map-links a:hover {
+  background: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+  .campus-map-layout {
+    grid-template-columns: 1fr;
+  }
+}

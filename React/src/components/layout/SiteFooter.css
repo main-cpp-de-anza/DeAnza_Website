@@ -1,0 +1,55 @@
+/* Bottom of every page: club blurb, quick links, contact links. */
+/* FOOTER */
+.site-footer {
+  margin-top: auto;
+  background: linear-gradient(180deg, var(--bg-page) 0%, #c4e9d7 100%);
+  color: var(--ink);
+  padding: 4rem 2rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 3rem;
+  max-width: var(--content);
+  margin: 0 auto;
+}
+.footer-col h4 {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+.footer-col p {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-top: 0;
+}
+.footer-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-col ul li {
+  margin-bottom: 0.75rem;
+}
+.footer-col a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+.footer-col a:hover {
+  color: var(--accent);
+}
+.footer-bottom {
+  text-align: center;
+  padding-top: 3rem;
+  color: #768a7f;
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(11, 60, 37, 0.05);
+  margin-top: 2rem;
+}
+

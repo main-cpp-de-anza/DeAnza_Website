@@ -1,0 +1,67 @@
+/* Vertical list with a line on the left and a badge per item. See Timeline.jsx. */
+.timeline-list {
+  position: relative;
+  padding-left: 3rem;
+  list-style: none;
+  margin: 2rem 0;
+}
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: var(--mint);
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+.timeline-badge {
+  position: absolute;
+  left: -3rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* variant="compact-numbered": smaller number badges, tighter rows */
+.timeline-list--compact-numbered {
+  margin: 1rem 0 2rem;
+}
+.timeline-list--compact-numbered .timeline-item {
+  margin-bottom: 1rem;
+}
+.timeline-list--compact-numbered .timeline-badge {
+  width: 1.5rem;
+  height: 1.5rem;
+  left: -2.5rem;
+  font-size: 0.8rem;
+}
+
+/* variant="bullet": small filled dots instead of numbers */
+.timeline-list--bullet {
+  margin-top: 1rem;
+}
+.timeline-list--bullet .timeline-item {
+  margin-bottom: 1rem;
+}
+.timeline-list--bullet .timeline-badge {
+  width: 1rem;
+  height: 1rem;
+  left: -2.25rem;
+  background-color: var(--accent);
+}
