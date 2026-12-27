@@ -5,6 +5,7 @@ import AboutPage from './pages/about/AboutPage'
 import CampusMapPage from './pages/campus-map/CampusMapPage'
 import HomePage from './pages/home/HomePage'
 import RegistrationPage from './pages/registration/RegistrationPage'
+import StudentResourcesPage from './pages/student-resources/StudentResourcesPage'
 import TransferringPage from './pages/transferring/TransferringPage'
 import VtaCardPage from './pages/vta-card/VtaCardPage'
 
@@ -13,6 +14,7 @@ const PAGES_BY_PATH = [
   [ROUTE_PATHS.home, HomePage],
   [ROUTE_PATHS.registration, RegistrationPage],
   [ROUTE_PATHS.transferring, TransferringPage],
+  [ROUTE_PATHS.studentResources, StudentResourcesPage],
   [ROUTE_PATHS.vtaCard, VtaCardPage],
   [ROUTE_PATHS.campusMap, CampusMapPage],
   [ROUTE_PATHS.about, AboutPage],

@@ -1,0 +1,48 @@
+/* Motion (why): the accent underline draws left to right once on load, like
+   marking the title by hand. Its resting state is fully visible. */
+.brush-underline {
+  position: relative;
+  isolation: isolate;
+  /* Subtle mint edge around letter tails, so the stroke breaks cleanly around "g" and "p". */
+  text-shadow:
+    0.04em 0 var(--mint), -0.04em 0 var(--mint),
+    0.03em 0.03em var(--mint), -0.03em 0.03em var(--mint);
+}
+
+@media (min-width: 38.8125em) {
+  .brush-underline {
+    white-space: nowrap;
+  }
+}
+
+.brush-underline::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0.98em;
+  height: clamp(10px, 0.24em, 18px);
+  background: var(--accent-soft);
+  -webkit-mask: url('../../assets/title-underline.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/title-underline.svg') center / 100% 100% no-repeat;
+  opacity: 0.88;
+}
+
+.home-hero .brush-underline::before {
+  animation: brush-underline-draw 0.75s var(--ease-out) 0.25s both;
+}
+
+.page-intro-on-hills .brush-underline::before {
+  animation: brush-underline-draw 0.6s var(--ease-out) 0.12s both;
+}
+
+@keyframes brush-underline-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

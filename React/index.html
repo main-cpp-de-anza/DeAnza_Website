@@ -5,6 +5,25 @@
     <link rel="icon" type="image/png" href="./favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>De Anza Guide | Main.Cpp</title>
+    <script>
+      (function () {
+        var themes = ['forest', 'rose', 'bay-slate', 'ochre', 'terracotta'];
+        var theme = 'forest';
+        var mode = 'light';
+        try {
+          var savedTheme = localStorage.getItem('deanza-guide-theme');
+          if (themes.indexOf(savedTheme) !== -1) theme = savedTheme;
+          var savedMode = localStorage.getItem('deanza-guide-mode');
+          if (savedMode === 'light' || savedMode === 'dark') {
+            mode = savedMode;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            mode = 'dark';
+          }
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.mode = mode;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,237 @@
+/*
+  Question box that hands a question to the floating chatbot (home page, end of guide pages).
+  Motion: send arrow nudges diagonally, example row arrows nudge right, buttons
+  give press feedback, and empty-submit error or sent confirmation fades in.
+*/
+.ask-chatbot-slot {
+  container-type: inline-size;
+  margin-top: 3rem;
+}
+
+.ask-chatbot-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 2rem;
+  align-items: start;
+  padding: 2rem 2.25rem;
+  background: var(--bg-tint);
+  border: 1.5px solid var(--border-guide-card);
+  border-bottom-width: 4px;
+  border-bottom-color: var(--border-guide-lip);
+  /* One tight corner, like a speech bubble. */
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: var(--card-highlight), var(--shadow-card);
+}
+
+.ask-chatbot-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.ask-chatbot-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.ask-chatbot-copy h2 {
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: 1.2;
+  color: var(--hero-ink);
+}
+
+.ask-chatbot-copy p {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.ask-chatbot-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ask-chatbot-form input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s ease;
+}
+
+.ask-chatbot-form input::placeholder {
+  color: var(--ink-muted);
+}
+
+.ask-chatbot-form input:focus-visible {
+  border-color: var(--accent);
+}
+
+.ask-chatbot-form input[aria-invalid='true'] {
+  border-color: var(--accent);
+}
+
+.ask-chatbot-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.ask-chatbot-form button:hover {
+  background: var(--accent-fill-hover);
+}
+
+.ask-chatbot-form button:active {
+  transform: scale(0.97);
+}
+
+.ask-chatbot-form button svg {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.ask-chatbot-form button:hover svg {
+  transform: translate(2px, -2px);
+}
+
+@keyframes ask-chatbot-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.ask-chatbot-error,
+.ask-chatbot-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+  animation: ask-chatbot-error-in 180ms var(--ease-out) both;
+}
+
+.ask-chatbot-error {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ask-chatbot-error svg {
+  flex: none;
+}
+
+.ask-chatbot-status {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.ask-chatbot-status svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.ask-chatbot-hint {
+  margin: 0.95rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.ask-chatbot-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-chatbot-examples button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-on-mint);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.ask-chatbot-examples svg {
+  flex: none;
+  color: var(--accent-hover);
+  transition: transform 200ms var(--ease-out);
+}
+
+.ask-chatbot-examples button:hover {
+  background: var(--mint);
+  border-color: var(--accent);
+}
+
+.ask-chatbot-examples button:hover svg {
+  transform: translateX(3px);
+}
+
+.ask-chatbot-examples button:active {
+  transform: scale(0.99);
+}
+
+@container (max-width: 52rem) {
+  .ask-chatbot-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+}
+
+@container (max-width: 24rem) {
+  .ask-chatbot-form button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 48em) {
+  .ask-chatbot-slot {
+    margin-top: 2rem;
+  }
+
+  .ask-chatbot-panel {
+    padding: 1.35rem 1.25rem 1.5rem;
+  }
+}

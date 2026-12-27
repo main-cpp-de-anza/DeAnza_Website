@@ -1,3 +1,225 @@
-.tag-exclusion-note {
-  font-style: italic;
+/*
+  Transferring page.
+  Motion (why): section cards rise into place on load so the page arrives
+  in reading order; each section title's brush stroke draws left to right as
+  the section scrolls in, like marking a handout; in step lists the line turns
+  solid as the reader passes them, showing how far through the steps they are.
+  Scroll-linked effects only run where scroll timelines exist and motion is
+  allowed; elsewhere the page is static.
+*/
+
+/* ASSIST walkthrough screenshots with a ring on the target area (see Figure.jsx). */
+.transferring-focus-search { --figure-cap-w: 22rem; --figure-ratio: calc(752 / 1031); }
+.transferring-focus-major { --figure-cap-w: 26rem; --figure-ratio: calc(800 / 453); }
+.transferring-focus-courses { --figure-ratio: calc(1520 / 967); }
+.transferring-focus-rules { --figure-ratio: calc(1520 / 325); }
+
+.transferring-focus-search .figure-marker,
+.transferring-focus-major .figure-marker,
+.transferring-focus-courses .figure-marker,
+.transferring-focus-rules .figure-marker {
+  border-radius: var(--radius);
+}
+
+/* Step 1: View Agreements button. */
+.transferring-focus-search .figure-marker {
+  left: 8.51%;
+  top: 85.64%;
+  width: 82.98%;
+  height: 8.93%;
+}
+
+/* Step 2: Computer Science B.S. row. */
+.transferring-focus-major .figure-marker {
+  left: 2%;
+  top: 42.81%;
+  width: 96%;
+  height: 24.18%;
+}
+
+/* Step 3: De Anza College equivalent courses column. */
+.transferring-focus-courses .figure-marker {
+  left: 54.52%;
+  top: 2.07%;
+  width: 43.34%;
+  height: 96.28%;
+}
+
+/* Step 4: No Course Articulated label. */
+.transferring-focus-rules .figure-marker {
+  left: 55.5%;
+  top: 36%;
+  width: 24%;
+  height: 26%;
+}
+
+/* TAG walkthrough screenshots with a ring on the target area (see Figure.jsx). */
+.transferring-focus-tag-matrix { --figure-cap-w: 26rem; --figure-ratio: calc(710 / 310); }
+.transferring-focus-tag-uctap { --figure-cap-w: 26rem; --figure-ratio: calc(1100 / 640); }
+.transferring-focus-tag-deadlines { --figure-cap-w: 18rem; --figure-ratio: calc(345 / 395); }
+.transferring-focus-tag-ucapply { --figure-cap-w: 26rem; --figure-ratio: calc(1280 / 860); }
+
+.transferring-focus-tag-matrix .figure-marker,
+.transferring-focus-tag-uctap .figure-marker,
+.transferring-focus-tag-deadlines .figure-marker,
+.transferring-focus-tag-ucapply .figure-marker {
+  border-radius: var(--radius);
+}
+
+/* TAG Step 1: TAG matrix link. */
+.transferring-focus-tag-matrix .figure-marker {
+  left: 65.8%;
+  top: 20%;
+  width: 12.5%;
+  height: 9.5%;
+}
+
+/* TAG Step 2: Sign In / Create an account box. */
+.transferring-focus-tag-uctap .figure-marker {
+  left: 60%;
+  top: 15.8%;
+  width: 32.2%;
+  height: 80.5%;
+}
+
+/* TAG Step 3: Sept. 1-30 fall deadline. */
+.transferring-focus-tag-deadlines .figure-marker {
+  left: 8%;
+  top: 51%;
+  width: 84%;
+  height: 17%;
+}
+
+/* TAG Step 4: Create an account button. */
+.transferring-focus-tag-ucapply .figure-marker {
+  left: 41.7%;
+  top: 92%;
+  width: 15.7%;
+  height: 6.5%;
+}
+
+/* TAG campuses: plain two-column link list (order does not matter). */
+.transferring-campus-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transferring-campus-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.transferring-campus-list a:hover {
+  background: var(--bg-tint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.transferring-campus-list svg {
+  flex: none;
+  color: var(--ink-muted);
+  transition: transform 180ms var(--ease-out), color 180ms ease;
+}
+
+.transferring-campus-list a:hover svg {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+/* Honors requirements: checklist. */
+.transferring-checklist {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transferring-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.transferring-checklist svg {
+  flex: none;
+  margin-top: 0.2rem;
+  padding: 2px;
+  border: 1px solid var(--border-on-mint);
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(11, 26, 19, 0.08);
+  box-sizing: content-box;
+}
+
+@media (max-width: 35em) {
+  .transferring-campus-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Entrance: cards rise into place, 70ms apart. */
+@keyframes transferring-card-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .transferring-page > .guide-section {
+    animation: transferring-card-rise 600ms var(--ease-out) both;
+  }
+
+  .transferring-page > .guide-section:nth-of-type(2) { animation-delay: 70ms; }
+  .transferring-page > .guide-section:nth-of-type(3) { animation-delay: 140ms; }
+}
+
+/* Scroll-linked: underline sweep and checklist disc settle. */
+@keyframes transferring-highlight-sweep {
+  from {
+    background-size: 0% 0.36em;
+  }
+}
+
+@keyframes transferring-check-settle {
+  from {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .transferring-page .guide-section {
+      view-timeline: --transferring-section block;
+    }
+
+    .transferring-page .guide-section h2 {
+      animation: transferring-highlight-sweep var(--ease-out) both;
+      animation-timeline: --transferring-section;
+      animation-range: entry 5% entry 45%;
+    }
+
+    .transferring-checklist svg {
+      animation: transferring-check-settle var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 35%;
+    }
+  }
 }

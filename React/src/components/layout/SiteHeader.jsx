@@ -1,57 +1,149 @@
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import deanzaLogo from '../../assets/deanza-logo.png'
 import { NAVIGATION_ITEMS, ROUTE_PATHS } from '../../config/siteNavigation'
+import { sectionLink } from './sectionScrolling'
+import ThemeMenu from './ThemeMenu'
 import './SiteHeader.css'
 
 // Menu items and their section links come from src/config/siteNavigation.js.
 
-const SCROLLED_HEADER_THRESHOLD_PX = 20
-// Time for a newly opened page to render before scrolling to one of its sections.
-const SCROLL_AFTER_NAVIGATION_DELAY_MS = 150
+const SCROLLED_HEADER_THRESHOLD_PX = 8
 
-function scrollToSection(sectionId) {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// Short waits, so passing the mouse over the menu does not flash the lists and
+// a small slip off a list does not close it.
+const HOVER_OPEN_DELAY_MS = 100
+const HOVER_CLOSE_DELAY_MS = 200
+
+// isPinned: opened with a click, so it stays when the mouse leaves.
+const CLOSED_DROPDOWN = { path: null, isPinned: false }
+
+function sectionListId(prefix, path) {
+  return `${prefix}-sections${path.replaceAll('/', '-')}`
+}
+
+// True when keyboard focus moved out of the element that listens for blur.
+function hasFocusLeft(event) {
+  return Boolean(event.relatedTarget) && !event.currentTarget.contains(event.relatedTarget)
+}
+
+// Links to the sections of one page, each with a short line saying what it is.
+function SectionLinks({ item, id, className, onNavigate }) {
+  return (
+    <ul id={id} className={className}>
+      {item.sections.map((section) => (
+        <li key={section.id}>
+          <Link className="nav-section-link" to={sectionLink(item.path, section.id)} onClick={onNavigate}>
+            <span className="nav-section-label">{section.label}</span>{' '}
+            <span className="nav-section-hint">{section.hint}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export default function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [openDesktopDropdownPath, setOpenDesktopDropdownPath] = useState(null)
+  const [desktopDropdown, setDesktopDropdown] = useState(CLOSED_DROPDOWN)
   const [openMobileSectionLists, setOpenMobileSectionLists] = useState({})
 
-  const location = useLocation()
-  const navigate = useNavigate()
-  const headerNavRef = useRef(null)
+  const headerRef = useRef(null)
+  const menuToggleRef = useRef(null)
+  const hoverTimerRef = useRef(null)
+
+  const closeDesktopDropdown = useCallback(() => {
+    clearTimeout(hoverTimerRef.current)
+    setDesktopDropdown(CLOSED_DROPDOWN)
+  }, [])
+
+  const closeMenus = useCallback(() => {
+    closeDesktopDropdown()
+    setIsMobileMenuOpen(false)
+  }, [closeDesktopDropdown])
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > SCROLLED_HEADER_THRESHOLD_PX)
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Close the desktop dropdown when the user clicks anywhere outside the header.
+  useEffect(() => () => clearTimeout(hoverTimerRef.current), [])
+
+  // Close open menus on a click outside the header or on Escape.
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (headerNavRef.current && !headerNavRef.current.contains(event.target)) {
-        setOpenDesktopDropdownPath(null)
+      if (!headerRef.current.contains(event.target)) closeMenus()
+    }
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      // Keep the keyboard user's place: back to the button that opened the menu.
+      if (headerRef.current.contains(document.activeElement)) {
+        const openButton = isMobileMenuOpen
+          ? menuToggleRef.current
+          : headerRef.current.querySelector('.nav-chevron-btn.is-open')
+        openButton?.focus()
       }
+      closeMenus()
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const goToSection = (pagePath, sectionId) => {
-    setIsMobileMenuOpen(false)
-    setOpenDesktopDropdownPath(null)
-
-    if (location.pathname === pagePath) {
-      scrollToSection(sectionId)
-    } else {
-      navigate(pagePath)
-      setTimeout(() => scrollToSection(sectionId), SCROLL_AFTER_NAVIGATION_DELAY_MS)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
     }
+  }, [closeMenus, isMobileMenuOpen])
+
+  // The page behind the open mobile menu does not scroll. Growing the window
+  // to the desktop menu closes it, so the page can never stay locked.
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined
+    const handleResize = () => {
+      if (getComputedStyle(menuToggleRef.current).display === 'none') setIsMobileMenuOpen(false)
+    }
+    document.documentElement.classList.add('has-open-mobile-menu')
+    window.addEventListener('resize', handleResize)
+    return () => {
+      document.documentElement.classList.remove('has-open-mobile-menu')
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [isMobileMenuOpen])
+
+  const handleHeaderBlur = (event) => {
+    if (hasFocusLeft(event)) closeMenus()
+  }
+
+  const handleItemBlur = (event) => {
+    if (hasFocusLeft(event)) closeDesktopDropdown()
+  }
+
+  const handleItemPointerEnter = (event, path) => {
+    if (event.pointerType === 'touch') return
+    clearTimeout(hoverTimerRef.current)
+    if (desktopDropdown.path === path) return
+    hoverTimerRef.current = setTimeout(
+      () => setDesktopDropdown({ path, isPinned: false }),
+      HOVER_OPEN_DELAY_MS,
+    )
+  }
+
+  const handleItemPointerLeave = (event) => {
+    if (event.pointerType === 'touch') return
+    clearTimeout(hoverTimerRef.current)
+    hoverTimerRef.current = setTimeout(
+      () => setDesktopDropdown((current) => (current.isPinned ? current : CLOSED_DROPDOWN)),
+      HOVER_CLOSE_DELAY_MS,
+    )
+  }
+
+  // A click on the arrow of a list that hover opened keeps it open.
+  const handleChevronClick = (path) => {
+    clearTimeout(hoverTimerRef.current)
+    setDesktopDropdown((current) =>
+      current.path === path && current.isPinned ? CLOSED_DROPDOWN : { path, isPinned: true },
+    )
   }
 
   const toggleMobileSectionList = (pagePath) => {
@@ -59,117 +151,110 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
-      <nav className="site-nav" ref={headerNavRef}>
-        <div className="nav-container">
-          <NavLink className="brand" to={ROUTE_PATHS.home} aria-label="De Anza home">
-            <img src={deanzaLogo} alt="De Anza College" />
-          </NavLink>
+    <header
+      ref={headerRef}
+      className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}
+      onBlur={handleHeaderBlur}
+    >
+      <div className="nav-container">
+        <NavLink className="brand" to={ROUTE_PATHS.home} aria-label="De Anza Guide home" onClick={closeMenus}>
+          <img src={deanzaLogo} alt="" width="44" height="44" />
+          <span className="brand-name">De Anza Guide</span>
+        </NavLink>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
+        <nav className="desktop-nav" aria-label="Main">
+          <ul>
             {NAVIGATION_ITEMS.map((item) => {
-              const hasSections = item.sections.length > 0
-              const isDropdownOpen = openDesktopDropdownPath === item.path
+              const hasDropdown = item.sections.length > 1
+              const isDropdownOpen = desktopDropdown.path === item.path
+              const listId = sectionListId('desktop', item.path)
 
               return (
-                <div key={item.path} className="nav-item-wrapper">
-                  <div className="nav-item-header">
-                    <NavLink to={item.path} onClick={() => setOpenDesktopDropdownPath(null)}>
-                      {item.label}
-                    </NavLink>
-                    {hasSections && (
-                      <button
-                        type="button"
-                        className={`nav-chevron-btn ${isDropdownOpen ? 'is-open' : ''}`}
-                        aria-expanded={isDropdownOpen}
-                        aria-label={`Toggle ${item.label} subsections`}
-                        onClick={(event) => {
-                          event.preventDefault()
-                          event.stopPropagation()
-                          setOpenDesktopDropdownPath(isDropdownOpen ? null : item.path)
-                        }}
-                      >
-                        <ChevronDown size={16} />
-                      </button>
-                    )}
-                  </div>
-
-                  {hasSections && isDropdownOpen && (
-                    <div className="nav-dropdown-menu" role="menu">
-                      {item.sections.map((section) => (
-                        <button
-                          key={section.id}
-                          type="button"
-                          className="nav-dropdown-item"
-                          onClick={() => goToSection(item.path, section.id)}
-                        >
-                          {section.label}
-                        </button>
-                      ))}
-                    </div>
+                <li
+                  key={item.path}
+                  className={`nav-item-wrapper ${item.path === ROUTE_PATHS.about ? 'is-set-apart' : ''}`}
+                  onPointerEnter={hasDropdown ? (event) => handleItemPointerEnter(event, item.path) : undefined}
+                  onPointerLeave={hasDropdown ? handleItemPointerLeave : undefined}
+                  onBlur={handleItemBlur}
+                >
+                  <NavLink className="nav-page-link" to={item.path} onClick={closeMenus}>
+                    {item.label}
+                  </NavLink>
+                  {hasDropdown && (
+                    <button
+                      type="button"
+                      className={`nav-chevron-btn ${isDropdownOpen ? 'is-open' : ''}`}
+                      aria-expanded={isDropdownOpen}
+                      aria-controls={listId}
+                      aria-label={`Toggle ${item.label} subsections`}
+                      onClick={() => handleChevronClick(item.path)}
+                    >
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </button>
                   )}
-                </div>
+
+                  {hasDropdown && isDropdownOpen && (
+                    <SectionLinks item={item} id={listId} className="nav-dropdown-menu" onNavigate={closeMenus} />
+                  )}
+                </li>
               )
             })}
-          </nav>
+          </ul>
+        </nav>
 
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-controls="mobile-menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
-          >
-            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+        <ThemeMenu />
 
-          <nav
-            id="mobile-menu"
-            className={`mobile-nav ${isMobileMenuOpen ? 'is-open' : ''}`}
-            aria-label="Mobile navigation"
-          >
-            {NAVIGATION_ITEMS.map((item) => {
-              const hasSections = item.sections.length > 0
-              const isSectionListOpen = Boolean(openMobileSectionLists[item.path])
+        <button
+          ref={menuToggleRef}
+          className="menu-toggle"
+          type="button"
+          aria-controls="mobile-menu"
+          aria-expanded={isMobileMenuOpen}
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+        >
+          {isMobileMenuOpen ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
+        </button>
+      </div>
 
-              return (
-                <div key={item.path} className="mobile-nav-item">
-                  <div className="mobile-nav-header">
-                    <NavLink to={item.path} onClick={() => setIsMobileMenuOpen(false)}>
-                      {item.label}
-                    </NavLink>
-                    {hasSections && (
-                      <button
-                        type="button"
-                        className={`mobile-chevron-btn ${isSectionListOpen ? 'is-open' : ''}`}
-                        aria-label={`Toggle ${item.label} subsections`}
-                        onClick={() => toggleMobileSectionList(item.path)}
-                      >
-                        <ChevronDown size={20} />
-                      </button>
-                    )}
-                  </div>
+      <nav
+        id="mobile-menu"
+        className={`mobile-nav ${isMobileMenuOpen ? 'is-open' : ''}`}
+        aria-label="Mobile"
+      >
+        <ul>
+          {NAVIGATION_ITEMS.map((item) => {
+            const hasSectionList = item.sections.length > 1
+            const isSectionListOpen = Boolean(openMobileSectionLists[item.path])
+            const listId = sectionListId('mobile', item.path)
 
-                  {hasSections && isSectionListOpen && (
-                    <div className="mobile-subsections">
-                      {item.sections.map((section) => (
-                        <button
-                          key={section.id}
-                          type="button"
-                          className="mobile-subsection-item"
-                          onClick={() => goToSection(item.path, section.id)}
-                        >
-                          {section.label}
-                        </button>
-                      ))}
-                    </div>
+            return (
+              <li key={item.path} className="mobile-nav-item">
+                <div className="mobile-nav-header">
+                  <NavLink to={item.path} onClick={closeMenus}>
+                    <span className="mobile-nav-label">{item.label}</span>
+                  </NavLink>
+                  {hasSectionList && (
+                    <button
+                      type="button"
+                      className={`mobile-chevron-btn ${isSectionListOpen ? 'is-open' : ''}`}
+                      aria-expanded={isSectionListOpen}
+                      aria-controls={listId}
+                      aria-label={`Toggle ${item.label} subsections`}
+                      onClick={() => toggleMobileSectionList(item.path)}
+                    >
+                      <ChevronDown size={20} aria-hidden="true" />
+                    </button>
                   )}
                 </div>
-              )
-            })}
-          </nav>
-        </div>
+
+                {hasSectionList && isSectionListOpen && (
+                  <SectionLinks item={item} id={listId} className="mobile-subsections" onNavigate={closeMenus} />
+                )}
+              </li>
+            )
+          })}
+        </ul>
       </nav>
     </header>
   )

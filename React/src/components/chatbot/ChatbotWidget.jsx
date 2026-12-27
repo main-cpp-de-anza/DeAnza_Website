@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ExternalLink, MessageCircle, RotateCcw, Send, Square, X } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { CHATBOT_FULL_SITE_URL } from '../../config/externalLinks'
+import { CHATBOT_ASK_EVENT } from './askChatbot'
 import { CONNECTING_STATUS_LABEL, streamChatAnswer } from './chatbotApi'
 import {
   WELCOME_MESSAGE,
@@ -11,10 +12,12 @@ import {
   saveIsOpen,
   saveMessages,
 } from './chatbotStorage'
+import useIsScrollingDown from './useIsScrollingDown'
 import './ChatbotWidget.css'
 
 // Floating chat window in the bottom-right corner of every page.
 // Network code: chatbotApi.js. Persistence: chatbotStorage.js.
+// Pages open it with a question through askChatbot.js.
 // A message is { role: 'user' | 'assistant', content: string }. messages[0] is
 // always WELCOME_MESSAGE and is never sent to the backend.
 
@@ -31,6 +34,7 @@ function withoutWelcomeMessage(messages) {
 
 export default function ChatbotWidget() {
   const [isOpen, setIsOpen] = useState(loadIsOpen)
+  const isScrollingDown = useIsScrollingDown()
   const [messages, setMessages] = useState(loadMessages)
   const [inputText, setInputText] = useState('')
   const [isWaitingForAnswer, setIsWaitingForAnswer] = useState(false)
@@ -61,14 +65,7 @@ export default function ChatbotWidget() {
     })
   }
 
-  const handleSend = async (event) => {
-    event?.preventDefault()
-    if (isWaitingForAnswer) {
-      handleStop()
-      return
-    }
-
-    const question = inputText.trim()
+  const sendQuestion = async (question) => {
     if (!question) return
 
     // Empty assistant message = placeholder that shows the loading status.
@@ -98,6 +95,32 @@ export default function ChatbotWidget() {
     }
   }
 
+  const handleSend = (event) => {
+    event.preventDefault()
+    if (isWaitingForAnswer) {
+      handleStop()
+      return
+    }
+    sendQuestion(inputText.trim())
+  }
+
+  // Question handed over by a page through askChatbot(): open and send it.
+  // While an answer is still streaming, the question waits in the input box.
+  const handleAskFromPage = useEffectEvent((event) => {
+    const { question } = event.detail
+    setIsOpen(true)
+    if (isWaitingForAnswer) {
+      setInputText(question)
+      return
+    }
+    sendQuestion(question)
+  })
+
+  useEffect(() => {
+    window.addEventListener(CHATBOT_ASK_EVENT, handleAskFromPage)
+    return () => window.removeEventListener(CHATBOT_ASK_EVENT, handleAskFromPage)
+  }, [])
+
   const handleClearChat = () => {
     abortRequest()
     clearSavedMessages()
@@ -120,9 +143,14 @@ export default function ChatbotWidget() {
   return (
     <div className="chatbot-wrapper">
       {isOpen && (
-        <div className={`chatbot-window ${messages.length > 1 ? 'is-expanded' : 'is-compact'}`}>
+        <div
+          id="chatbot-window"
+          className={`chatbot-window ${messages.length > 1 ? 'is-expanded' : 'is-compact'}`}
+          role="region"
+          aria-label="De Anza Guide AI chat"
+        >
           <header className="chatbot-header">
-            <span className="chatbot-title">De Anza Guide AI</span>
+            <h2 className="chatbot-title">De Anza Guide AI</h2>
             <div className="chatbot-header-actions">
               <button
                 type="button"
@@ -131,7 +159,7 @@ export default function ChatbotWidget() {
                 aria-label="Clear chat history"
                 title="Clear chat"
               >
-                <RotateCcw size={16} />
+                <RotateCcw size={18} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -140,12 +168,12 @@ export default function ChatbotWidget() {
                 aria-label="Expand to full website"
                 title="Open in full website"
               >
-                <ExternalLink size={16} />
+                <ExternalLink size={18} aria-hidden="true" />
               </button>
             </div>
           </header>
 
-          <div className="chatbot-messages">
+          <div className="chatbot-messages" aria-live="polite">
             {messages.map((message, index) => (
               <div key={index} className={`chatbot-msg chatbot-msg-${message.role}`}>
                 {!message.content ? (
@@ -175,6 +203,7 @@ export default function ChatbotWidget() {
           <form className="chatbot-input-form" onSubmit={handleSend}>
             <input
               type="text"
+              aria-label="Your question"
               placeholder="Ask a question..."
               value={inputText}
               onChange={(event) => setInputText(event.target.value)}
@@ -188,7 +217,7 @@ export default function ChatbotWidget() {
                 aria-label="Pause response"
                 title="Pause response"
               >
-                <Square size={14} fill="currentColor" />
+                <Square size={14} fill="currentColor" aria-hidden="true" />
               </button>
             ) : (
               <button
@@ -197,7 +226,7 @@ export default function ChatbotWidget() {
                 disabled={!inputText.trim()}
                 aria-label="Send message"
               >
-                <Send size={16} />
+                <Send size={18} aria-hidden="true" />
               </button>
             )}
           </form>
@@ -205,11 +234,14 @@ export default function ChatbotWidget() {
       )}
 
       <button
-        className="chatbot-trigger"
+        type="button"
+        className={`chatbot-trigger${isScrollingDown && !isOpen ? ' is-tucked-away' : ''}`}
+        aria-expanded={isOpen}
+        aria-controls="chatbot-window"
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
-        {isOpen ? <X size={30} /> : <MessageCircle size={30} />}
+        {isOpen ? <X size={26} aria-hidden="true" /> : <MessageCircle size={26} aria-hidden="true" />}
       </button>
     </div>
   )

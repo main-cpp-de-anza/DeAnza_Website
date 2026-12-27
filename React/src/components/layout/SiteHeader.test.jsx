@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { NAVIGATION_ITEMS } from '../../config/siteNavigation'
+import { NAVIGATION_ITEMS, ROUTE_PATHS, SECTION_IDS } from '../../config/siteNavigation'
 import SiteHeader from './SiteHeader'
 
 function renderHeader() {
@@ -30,10 +30,58 @@ test('the mobile menu button toggles aria-expanded', async () => {
   expect(button).toHaveAttribute('aria-expanded', 'true')
 })
 
-test('the desktop chevron opens a dropdown listing the page sections', async () => {
+const honorsLink = () => screen.queryByRole('link', { name: /honors program/i })
+const transferringChevron = () => screen.getAllByRole('button', { name: 'Toggle Transferring subsections' })[0]
+
+test('the header shows the site name', () => {
+  renderHeader()
+  expect(screen.getByText('De Anza Guide')).toBeInTheDocument()
+})
+
+test('the desktop chevron opens and closes a list of real links to the page sections', async () => {
   const user = userEvent.setup()
   renderHeader()
-  const [desktopChevron] = screen.getAllByRole('button', { name: 'Toggle Transferring subsections' })
-  await user.click(desktopChevron)
-  expect(screen.getByRole('button', { name: 'Honors Program' })).toBeInTheDocument()
+  await user.click(transferringChevron())
+  expect(honorsLink()).toHaveAttribute(
+    'href',
+    `${ROUTE_PATHS.transferring}#${SECTION_IDS.transferring.honorsProgram}`,
+  )
+  expect(honorsLink()).toHaveTextContent('Get honors recognition on your transcripts')
+  await user.click(transferringChevron())
+  expect(honorsLink()).not.toBeInTheDocument()
+})
+
+test('hovering a menu item opens its list, and leaving closes it', async () => {
+  const user = userEvent.setup()
+  renderHeader()
+  const [pageLink] = screen.getAllByRole('link', { name: 'Transferring' })
+  await user.hover(pageLink)
+  expect(await screen.findByRole('link', { name: /honors program/i })).toBeInTheDocument()
+  await user.unhover(pageLink)
+  await waitFor(() => expect(honorsLink()).not.toBeInTheDocument())
+})
+
+test('Escape closes the list and returns focus to its chevron', async () => {
+  const user = userEvent.setup()
+  renderHeader()
+  await user.click(transferringChevron())
+  await user.tab()
+  expect(screen.getByRole('link', { name: /^assist/i })).toHaveFocus()
+  await user.keyboard('{Escape}')
+  expect(honorsLink()).not.toBeInTheDocument()
+  expect(transferringChevron()).toHaveFocus()
+})
+
+test('the list closes when Tab moves past it', async () => {
+  const user = userEvent.setup()
+  renderHeader()
+  await user.click(transferringChevron())
+  honorsLink().focus()
+  await user.tab()
+  expect(honorsLink()).not.toBeInTheDocument()
+})
+
+test('a page with one section has no dropdown', () => {
+  renderHeader()
+  expect(screen.queryByRole('button', { name: 'Toggle VTA Card subsections' })).not.toBeInTheDocument()
 })

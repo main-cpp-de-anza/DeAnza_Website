@@ -1,4 +1,5 @@
-import { TimelineItem, TimelineList } from '../../components/ui/Timeline'
+import { AtSign, Mail, MessagesSquare } from 'lucide-react'
+import PageIntro from '../../components/ui/PageIntro'
 import { CLUB_CONTACT_LINKS } from '../../config/externalLinks'
 import { SECTION_IDS } from '../../config/siteNavigation'
 import './AboutPage.css'
@@ -6,12 +7,12 @@ import './AboutPage.css'
 const SECTIONS = SECTION_IDS.about
 
 const CONTACT_LINKS = [
-  { href: CLUB_CONTACT_LINKS.instagram, label: 'Instagram @deanza_main.cpp' },
-  { href: CLUB_CONTACT_LINKS.emailCompose, label: CLUB_CONTACT_LINKS.emailAddress },
-  { href: CLUB_CONTACT_LINKS.discord, label: 'Join our Discord' },
+  { href: CLUB_CONTACT_LINKS.instagram, label: 'Instagram @deanza_main.cpp', Icon: AtSign },
+  { href: CLUB_CONTACT_LINKS.emailCompose, label: CLUB_CONTACT_LINKS.emailAddress, Icon: Mail },
+  { href: CLUB_CONTACT_LINKS.discord, label: 'Join our Discord', Icon: MessagesSquare },
 ]
 
-const PROJECT_CONTRIBUTORS = ['Esther', 'Chaewon', 'Phong', 'Jake', 'Tristan', 'Nichelle', 'Caleb', 'Angel']
+const PROJECT_CONTRIBUTORS = ['Esther', 'Chaewon', 'Phong', 'Tristan', 'Nichelle', 'Caleb', 'Angel']
 
 function formatNameList(names) {
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}.`
@@ -19,11 +20,10 @@ function formatNameList(names) {
 
 export default function AboutPage() {
   return (
-    <article className="page-container about-page">
-      <div className="about-title-block">
-        <h1 className="serif-title">Main.cpp</h1>
-        <p>De Anza Programming Club</p>
-      </div>
+    <article className="page-container guide-page">
+      <PageIntro title="Main.cpp" brushedWords="Main.cpp" tabTitle="About Us">
+        De Anza Programming Club
+      </PageIntro>
 
       <div className="about-body">
         <h2 id={SECTIONS.ourGoal}>Our Goal</h2>
@@ -43,18 +43,19 @@ export default function AboutPage() {
         </p>
 
         <h2 id={SECTIONS.contactInformation}>Contact Information</h2>
-        <TimelineList variant="bullet" className="about-contact-list">
-          {CONTACT_LINKS.map(({ href, label }) => (
-            <TimelineItem key={href}>
+        <ul className="about-contact-list">
+          {CONTACT_LINKS.map(({ href, label, Icon }) => (
+            <li key={href}>
               <a href={href} target="_blank" rel="noreferrer">
+                <Icon size={20} aria-hidden="true" />
                 {label}
               </a>
-            </TimelineItem>
+            </li>
           ))}
-        </TimelineList>
+        </ul>
 
         <h2 id={SECTIONS.contributors}>Project Contributors</h2>
-        <p className="about-contributors">{formatNameList(PROJECT_CONTRIBUTORS)}</p>
+        <p>{formatNameList(PROJECT_CONTRIBUTORS)}</p>
       </div>
     </article>
   )

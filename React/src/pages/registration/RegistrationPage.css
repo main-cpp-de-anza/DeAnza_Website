@@ -1,0 +1,313 @@
+/*
+  Registration page.
+  Motion (why): section cards rise into place on load so the page arrives
+  in reading order; each section title's brush stroke draws left to right as
+  the section scrolls in, like marking a handout; in step lists the line turns
+  solid as the reader passes them, showing how far through the steps they are.
+  Scroll-linked effects only run where scroll timelines exist and motion is
+  allowed; elsewhere the page is static.
+*/
+
+/* "Picking a Good Professor": compact rows, link + one line + thumbnail.
+   The link covers the whole row, so the row is one big tap target. */
+.registration-source-list {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registration-source {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.registration-source:first-child {
+  padding-top: 0.25rem;
+  border-top: 0;
+}
+
+.guide-section .registration-source-name {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.registration-source-name a {
+  text-underline-offset: 4px;
+}
+
+.registration-source-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Icon stays on the last line of the name when it wraps. */
+.registration-source-name svg {
+  margin-left: 0.3rem;
+  vertical-align: -0.1em;
+  transition: translate 200ms var(--ease-out);
+}
+
+.registration-source:hover .registration-source-name svg {
+  translate: 2px -2px;
+}
+
+.guide-section .registration-source p {
+  margin: 0.2rem 0 0;
+}
+
+.guide-section .registration-source .registration-source-best-for {
+  margin-top: 0.5rem;
+  color: var(--accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.registration-source-thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--border-figure);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-figure);
+  transition: border-color 180ms ease, box-shadow 220ms var(--ease-out);
+}
+
+.registration-source:hover .registration-source-thumb {
+  border-color: var(--accent-soft);
+  box-shadow: var(--shadow-figure-hover);
+}
+
+.registration-source-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 300ms var(--ease-out);
+}
+
+.registration-source:hover .registration-source-thumb img {
+  transform: scale(1.06);
+}
+
+@media (max-width: 48em) {
+  .registration-source {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    gap: 1rem;
+  }
+}
+
+/* Screenshots with a ring on the thing to click (see Figure.jsx). Ring and
+   crop numbers are shares of the full image.
+   Every screenshot was taken at the same browser size and is shown at its
+   real on-screen size (max-width = captured width), so text reads the same
+   size in all of them. */
+.registration-focus-tile { --figure-cap-w: 22rem; --figure-ratio: calc(527 / 420); }
+.registration-focus-menu { --figure-cap-w: 33.5rem; --figure-ratio: calc(803 / 732); }
+.registration-focus-prepare { --figure-cap-w: 34.75rem; --figure-ratio: calc(751 / 92); }
+.registration-focus-term { --figure-cap-w: 19.25rem; --figure-ratio: calc(416 / 205); }
+.registration-focus-status { --figure-ratio: calc(945 / 219); }
+.registration-focus-complete { --figure-cap-w: 34.75rem; --figure-ratio: calc(751 / 92); }
+.registration-focus-search { --figure-ratio: calc(1080 / 283); }
+.registration-focus-results { --figure-cap-w: 32.25rem; --figure-ratio: calc(698 / 257); }
+.registration-focus-crns { --figure-cap-w: 32.5rem; --figure-ratio: calc(702 / 254); }
+.registration-focus-dw-card { --figure-cap-w: 22rem; --figure-ratio: calc(525 / 656); }
+.registration-focus-dw-progress { --figure-cap-w: 15rem; --figure-ratio: calc(294 / 220); }
+.registration-focus-what-if { --figure-ratio: calc(860 / 340); }
+.registration-focus-myportal { --figure-ratio: calc(760 / 130); }
+
+/* Wide rounded ring for text rows and form fields. */
+.registration-focus-prepare .figure-marker,
+.registration-focus-complete .figure-marker,
+.registration-focus-menu .figure-marker,
+.registration-focus-term .figure-marker,
+.registration-focus-search .figure-marker,
+.registration-focus-results .figure-marker,
+.registration-focus-crns .figure-marker,
+.registration-focus-dw-progress .figure-marker {
+  border-radius: var(--radius);
+}
+
+/* deanza.edu top bar: the yellow MyPortal button. */
+.registration-focus-myportal .figure-marker {
+  left: 82.9%;
+  top: 3.5%;
+  width: 13.7%;
+  height: 31%;
+}
+
+/* Tile: title, picture and link; the description below is cut. */
+.registration-focus-tile .figure-marker {
+  left: 16%;
+  top: 82%;
+  width: 68%;
+  height: 14%;
+}
+
+.registration-focus-menu .figure-marker {
+  left: 11%;
+  top: 18.5%;
+  width: 49%;
+  height: 9.5%;
+}
+
+.registration-focus-prepare .figure-marker {
+  left: 14%;
+  top: 4%;
+  width: 29.5%;
+  height: 36%;
+}
+
+/* The De Anza term in the list. */
+.registration-focus-term .figure-marker {
+  left: 2%;
+  top: 46%;
+  width: 95.5%;
+  height: 26%;
+}
+
+/* What the student sees, not a thing to click: no ring. */
+.registration-focus-status .figure-marker {
+  display: none;
+}
+
+.registration-focus-complete .figure-marker {
+  left: 14%;
+  top: 4%;
+  width: 25.5%;
+  height: 36%;
+}
+
+/* Subject and Course Number boxes. */
+.registration-focus-search .figure-marker {
+  left: 33.3%;
+  top: 51%;
+  width: 64.2%;
+  height: 38%;
+}
+
+/* Meeting Times to Add columns; Status is ringed. */
+.figure-open.registration-focus-results img {
+  width: 224.64%;
+  margin-left: -124.64%;
+}
+
+.registration-focus-results .figure-marker {
+  left: 38%;
+  top: 17%;
+  width: 15%;
+  height: 82%;
+}
+
+.registration-focus-crns .figure-marker {
+  left: 4%;
+  top: 60%;
+  width: 36.5%;
+  height: 17%;
+}
+
+.registration-focus-dw-card .figure-marker {
+  left: 26%;
+  top: 55%;
+  width: 49%;
+  height: 18%;
+}
+
+/* Requirements circle and its label. */
+.registration-focus-dw-progress .figure-marker {
+  left: 5%;
+  top: 23%;
+  width: 42%;
+  height: 76%;
+}
+
+/* Tabs, title and first program fields; What-If tab is ringed. */
+.figure-open.registration-focus-what-if img {
+  width: 148.84%;
+}
+
+.registration-focus-what-if .figure-marker {
+  left: 25.5%;
+  top: 1%;
+  width: 12.5%;
+  height: 17%;
+}
+
+/* In a 2-column step grid or on phones, the link strip is too small whole, so show the left part. */
+.timeline-figures .registration-focus-prepare {
+  --figure-ratio: calc(400 / 92);
+}
+
+.figure-open.registration-focus-prepare:where(.timeline-figures *) img {
+  width: 187.75%;
+}
+
+.timeline-figures .registration-focus-prepare .figure-marker {
+  left: 26.5%;
+  width: 55.5%;
+}
+
+@media (max-width: 48em) {
+  .registration-focus-prepare,
+  .registration-focus-complete {
+    --figure-ratio: calc(400 / 92);
+  }
+
+  .figure-open.registration-focus-prepare img,
+  .figure-open.registration-focus-complete img {
+    width: 187.75%;
+  }
+
+  .registration-focus-prepare .figure-marker {
+    left: 26.5%;
+    width: 55.5%;
+  }
+
+  .registration-focus-complete .figure-marker {
+    left: 26.5%;
+    width: 48%;
+  }
+}
+
+/* Entrance: cards rise into place, 70ms apart. */
+@keyframes registration-card-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+.registration-page > .guide-section {
+  animation: registration-card-rise 600ms var(--ease-out) both;
+}
+
+.registration-page > .guide-section:nth-of-type(2) { animation-delay: 70ms; }
+.registration-page > .guide-section:nth-of-type(3) { animation-delay: 140ms; }
+.registration-page > .guide-section:nth-of-type(4) { animation-delay: 210ms; }
+
+/* Scroll-linked: underline sweep. */
+@keyframes registration-highlight-sweep {
+  from {
+    background-size: 0% 0.36em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .registration-page .guide-section {
+      view-timeline: --registration-section block;
+    }
+
+    .registration-page .guide-section h2 {
+      animation: registration-highlight-sweep var(--ease-out) both;
+      animation-timeline: --registration-section;
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}

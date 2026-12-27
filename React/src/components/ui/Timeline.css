@@ -1,67 +1,190 @@
-/* Vertical list with a line on the left and a badge per item. See Timeline.jsx. */
+/*
+  Vertical list with a line on the left and a badge per item. See Timeline.jsx.
+  Motion (why): the dotted line fills solid and step badges settle into place
+  as the reader scrolls through steps, showing progress down the list (when
+  scroll timelines are supported and reduced motion is off).
+*/
 .timeline-list {
   position: relative;
+  margin: 1.5rem 0 0;
   padding-left: 3rem;
   list-style: none;
-  margin: 2rem 0;
 }
+
 .timeline-list::before {
   content: '';
   position: absolute;
-  left: 1.25rem;
-  top: 0.5rem;
-  bottom: 0.5rem;
+  left: 1rem;
+  top: 1rem;
+  bottom: 1rem;
   width: 2px;
-  background: var(--mint);
+  /* Dotted line: the steps read as a path to follow. */
+  background: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 11px);
 }
+
 .timeline-item {
   position: relative;
-  margin-bottom: 2.5rem;
+  min-height: 2rem;
+  margin-bottom: 2rem;
+  padding-top: 0.18rem;
+  color: var(--ink);
 }
+
 .timeline-item:last-child {
   margin-bottom: 0;
 }
+
+/* Screenshot-backed step lists get wider air and hairline dividers between steps. */
+.timeline-list:has(.figure) .timeline-item {
+  margin-bottom: 1.75rem;
+}
+
+.timeline-list:has(.figure) .timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-list:has(.figure) .timeline-item + .timeline-item {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.timeline-list:has(.figure) .timeline-item + .timeline-item .timeline-badge {
+  top: 1.75rem;
+}
+
+/* Step titles sit level with the badge. */
+.timeline-item > h3:first-of-type {
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+  padding-top: 0.02rem;
+}
+
+.timeline-item > p {
+  margin-bottom: 0;
+}
+
+/* Multi-figure steps sit side by side on wider screens so the whole step stays in view. */
+.timeline-figures {
+  --figure-max-h: clamp(10.5rem, 26dvh, 15.5rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+.timeline-figures .figure {
+  margin: 0;
+}
+
+/* Odd trailing figure (e.g. a wide status bar below two smaller figures) spans full width. */
+.timeline-figures .figure:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 40em) {
+  .timeline-figures {
+    --figure-max-h: clamp(7.25rem, 18dvh, 11rem);
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+}
+
 .timeline-badge {
   position: absolute;
+  top: 0;
   left: -3rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: var(--bg-card);
-  border: 2px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-weight: 700;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  border: 2px solid var(--accent-fill);
+  color: var(--timeline-num);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 5px rgba(11, 26, 19, 0.14);
 }
 
-/* variant="compact-numbered": smaller number badges, tighter rows */
-.timeline-list--compact-numbered {
-  margin: 1rem 0 2rem;
-}
-.timeline-list--compact-numbered .timeline-item {
-  margin-bottom: 1rem;
-}
-.timeline-list--compact-numbered .timeline-badge {
-  width: 1.5rem;
-  height: 1.5rem;
-  left: -2.5rem;
-  font-size: 0.8rem;
+@media (max-width: 48em) {
+  .timeline-list {
+    padding-left: 2.5rem;
+  }
+
+  .timeline-list::before {
+    left: 0.875rem;
+  }
+
+  .timeline-badge {
+    left: -2.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.85rem;
+  }
+
+  .timeline-list:has(.figure) .timeline-item {
+    margin-bottom: 1.35rem;
+  }
+
+  .timeline-list:has(.figure) .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-list:has(.figure) .timeline-item + .timeline-item {
+    padding-top: 1.35rem;
+  }
+
+  .timeline-list:has(.figure) .timeline-item + .timeline-item .timeline-badge {
+    top: 1.35rem;
+  }
 }
 
-/* variant="bullet": small filled dots instead of numbers */
-.timeline-list--bullet {
-  margin-top: 1rem;
+/* Scroll-linked: solid line over the dotted one, filled up to mid-viewport,
+   plus step badge settle. */
+@keyframes timeline-line-fill {
+  from {
+    transform: scaleY(0);
+  }
 }
-.timeline-list--bullet .timeline-item {
-  margin-bottom: 1rem;
+
+@keyframes timeline-badge-settle {
+  from {
+    opacity: 0.5;
+    transform: scale(0.86);
+  }
 }
-.timeline-list--bullet .timeline-badge {
-  width: 1rem;
-  height: 1rem;
-  left: -2.25rem;
-  background-color: var(--accent);
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .timeline-list::after {
+      content: '';
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      bottom: 1rem;
+      width: 2px;
+      background: var(--accent);
+      transform-origin: top;
+      animation: timeline-line-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+
+    .timeline-badge {
+      animation: timeline-badge-settle var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 42%;
+    }
+
+    @media (max-width: 48em) {
+      .timeline-list::after {
+        left: 0.875rem;
+      }
+    }
+  }
 }

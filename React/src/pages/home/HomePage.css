@@ -1,42 +1,175 @@
-.home-page {
-  padding: 0.5rem 0 9rem;
+/*
+  Home page: welcome (h1 + intro), 4 guide cards, "ask the chatbot" panel.
+  Two-tone background: mint on top (under the white header), a layered hill edge
+  behind the cards, near-white below. Faint map lines sit at the top right.
+  Vertical spacing shrinks on short laptop screens (vh-based clamps) so the
+  welcome and the full row of cards fit in the first screen.
+
+  Entrance motion (runs once on load, reduced-motion handled in global.css):
+  1. a brush stroke draws under "De Anza" (BrushUnderline.css; the authored moment),
+  2. the intro fades in,
+  3. the cards rise in one after another.
+  Every element's resting state is fully visible, so if the animation never
+  runs nothing is hidden.
+*/
+.home-background {
+  /* Height of the flat mint area; the hill edge starts right below it. Follows
+     the screen height so the edge meets the card photos and both page colors
+     show without scrolling. */
+  --home-mint-height: clamp(13.5rem, 34vh, 19.5rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bg-soft-white);
 }
 
-.home-hero {
-  max-width: 945px;
-  margin: 0 auto 5rem;
-  text-align: center;
+.home-hills {
+  --hills-edge: clamp(48px, 8.4vw, 145px);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--home-mint-height);
 }
 
-.home-hero-intro {
-  color: var(--ink-muted);
-  font-size: 1.15rem;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.eyebrow {
-  color: var(--accent);
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-}
-
-.resource-card-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2rem;
-}
-
-@media (max-width: 1000px) {
-  .resource-card-grid {
-    grid-template-columns: repeat(2, 1fr);
+@keyframes home-map-lines-in {
+  from {
+    opacity: 0;
   }
 }
 
-@media (max-width: 620px) {
-  .resource-card-grid {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: no-preference) {
+  .home-hills .page-hills-map {
+    animation: home-map-lines-in 800ms var(--ease-out) both;
+  }
+}
+
+.home-page {
+  /* Bottom room for the hill above the footer (SiteFooter.css). */
+  padding: clamp(1.1rem, 4.5vh, 4.4rem) 0 9rem;
+}
+
+.home-hero {
+  margin: 0 0 clamp(1rem, 2.8vh, 2.4rem);
+}
+
+.home-hero-title {
+  color: var(--hero-ink);
+  font-size: clamp(2.6rem, min(1.2rem + 5vw, 1.8rem + 7.5vh), 5.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.home-hero-phrase {
+  white-space: nowrap;
+}
+
+.home-hero-intro {
+  max-width: 36rem;
+  margin: clamp(0.6rem, 1.8vh, 1.4rem) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+  animation: home-fade-in 0.6s var(--ease-out) 0.15s both;
+}
+
+.home-hero-intro a {
+  font-weight: 600;
+  text-decoration-color: var(--accent-soft);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.18s ease;
+}
+
+.home-hero-intro a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.home-card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.home-card-grid > * {
+  flex: 0 1 calc((100% - 2.5rem) / 3);
+  animation: home-card-rise 0.6s var(--ease-out) both;
+}
+
+/* Alternate cards flip the wave, so the row does not look stamped. */
+.home-card-grid > :nth-child(even) .resource-card-wave {
+  transform: scaleX(-1);
+}
+
+.home-card-grid > :nth-child(1) { animation-delay: 0.25s; }
+.home-card-grid > :nth-child(2) { animation-delay: 0.305s; }
+.home-card-grid > :nth-child(3) { animation-delay: 0.36s; }
+.home-card-grid > :nth-child(4) { animation-delay: 0.415s; }
+.home-card-grid > :nth-child(5) { animation-delay: 0.47s; }
+.home-card-grid > :nth-child(6) { animation-delay: 0.525s; }
+
+@keyframes home-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes home-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Short laptop screens: flatter card photos so the whole cards fit. */
+@media (max-height: 50em) and (min-width: 38.8125em) {
+  .home-card-grid .resource-card-image {
+    aspect-ratio: 264 / 102;
+  }
+}
+
+@media (max-height: 45em) and (min-width: 38.8125em) {
+  .home-card-grid .resource-card-copy {
+    padding-top: 0.6rem;
+  }
+
+  .home-card-grid .resource-card-copy p {
+    margin-bottom: 0.55rem;
+  }
+
+  .home-card-grid .resource-card-footer {
+    padding-top: 0.5rem;
+    padding-bottom: 0.55rem;
+  }
+}
+
+@media (max-width: 62.5em) {
+  .home-card-grid > * {
+    flex: 0 1 calc((100% - 1.25rem) / 2);
+  }
+}
+
+@media (max-width: 38.75em) {
+  .home-background {
+    --home-mint-height: 17rem;
+  }
+
+  .home-page {
+    padding: 2.25rem 0 5.5rem;
+  }
+
+  .home-hero {
+    margin-bottom: 1.75rem;
+  }
+
+  .home-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .home-card-grid > * {
+    flex: initial;
   }
 }

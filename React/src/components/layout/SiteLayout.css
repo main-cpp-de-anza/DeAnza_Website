@@ -4,3 +4,49 @@
   flex-direction: column;
   min-height: 100vh;
 }
+
+/* The page body is a size container, so page layout switches (like the
+   registration section rail) are measured in em of the real text size.
+   Media queries alone miss a larger browser text setting. */
+.site-layout > main {
+  flex-grow: 1;
+  container: site-main / inline-size;
+}
+
+/* Pages with the mint hill top continue in study dot-grid paper below it. */
+.site-layout > main:has(.page-hills) {
+  background-color: var(--bg-guide);
+  background-image: radial-gradient(var(--bg-guide-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Focused by the skip button only; the ring would frame the whole page. */
+.site-layout > main:focus {
+  outline: none;
+}
+
+/* First tab stop on every page; off screen until it has keyboard focus. */
+.skip-to-content {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-200%);
+}
+
+.skip-to-content:focus {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}

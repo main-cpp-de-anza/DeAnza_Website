@@ -1,0 +1,32 @@
+/* Tinted page top. The hill edge starts right below the box; its height is
+   --hills-edge. Sits behind the content, so an ancestor must set
+   isolation: isolate (.page-container and .home-background do). */
+.page-hills {
+  position: absolute;
+  z-index: -1;
+  background: var(--mint);
+}
+
+/* Map lines: barely there, every 4th height line heavier like on a printed map;
+   fade out behind the title and toward the bottom. */
+.page-hills-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  mask-image:
+    linear-gradient(90deg, transparent 42%, #000 72%),
+    linear-gradient(transparent, #000 25%, #000 60%, transparent);
+  mask-composite: intersect;
+  opacity: 0.5;
+}
+
+.page-hills-edge {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--hills-edge);
+  display: block;
+}

@@ -3,3 +3,4 @@ import '@testing-library/jest-dom/vitest'
 
 // jsdom does not implement scrolling; the chatbot and header call this.
 Element.prototype.scrollIntoView = function scrollIntoView() {}
+window.scrollTo = () => {}

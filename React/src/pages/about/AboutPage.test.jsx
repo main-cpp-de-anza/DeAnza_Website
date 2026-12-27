@@ -22,5 +22,5 @@ test('links to the club contact channels', () => {
 
 test('lists contributors as a sentence', () => {
   render(<AboutPage />)
-  expect(screen.getByText('Esther, Chaewon, Phong, Jake, Tristan, Nichelle, Caleb, and Angel.')).toBeInTheDocument()
+  expect(screen.getByText('Esther, Chaewon, Phong, Tristan, Nichelle, Caleb, and Angel.')).toBeInTheDocument()
 })

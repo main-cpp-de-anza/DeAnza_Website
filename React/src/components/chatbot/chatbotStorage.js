@@ -23,7 +23,8 @@ export function loadIsOpen() {
   } catch {
     // Storage unavailable: use the default.
   }
-  return true
+  // Closed until the student opens it, so it never covers the page on arrival.
+  return false
 }
 
 export function saveIsOpen(isOpen) {

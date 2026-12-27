@@ -5,7 +5,10 @@
 // - SECTION_IDS: the HTML id of each section a menu item can scroll to. Pages
 //   put these ids on their <section> tags; the header links to them.
 //   siteNavigation.test.jsx fails if a page loses an id listed here.
-// - NAVIGATION_ITEMS: what the header menu and footer "Quick Links" show.
+// - NAVIGATION_ITEMS: what the header menu and footer "Quick Links" show. A
+//   section's `hint` is the short line under it in the menu; keep it true to
+//   what the page says. Its `detail` says what is inside, for the trail under the
+//   page title (PageIntro). Pages with one section get no dropdown.
 //
 // To add a page: add its path to ROUTE_PATHS, its section ids to SECTION_IDS,
 // an entry to NAVIGATION_ITEMS, and a <Route> in src/AppRoutes.jsx.
@@ -14,6 +17,7 @@ export const ROUTE_PATHS = {
   home: '/',
   registration: '/registration',
   transferring: '/transferring',
+  studentResources: '/student-resources',
   vtaCard: '/vta-card',
   campusMap: '/campus-map',
   about: '/about',
@@ -31,6 +35,12 @@ export const SECTION_IDS = {
     transferAdmissionGuarantee: 'tag',
     honorsProgram: 'honors',
   },
+  studentResources: {
+    canvas: 'canvas',
+    onlineClasses: 'online-classes',
+    academicTech: 'academic-tech',
+    campusSupport: 'campus-support',
+  },
   vtaCard: {
     howToApply: 'how-to-apply',
   },
@@ -45,27 +55,37 @@ export const SECTION_IDS = {
 export const NAVIGATION_ITEMS = [
   {
     path: ROUTE_PATHS.registration,
-    label: 'Student Registration',
+    label: 'Registration',
     sections: [
-      { id: SECTION_IDS.registration.priorityRegistration, label: 'Priority Registration' },
-      { id: SECTION_IDS.registration.pickingAProfessor, label: 'Picking a Good Professor' },
-      { id: SECTION_IDS.registration.registrationSteps, label: 'Registration Steps' },
-      { id: SECTION_IDS.registration.geRequirements, label: 'General Education (GE)' },
+      { id: SECTION_IDS.registration.priorityRegistration, label: 'Priority Registration', hint: 'Get an earlier time to pick classes', detail: '4 steps when you apply' },
+      { id: SECTION_IDS.registration.pickingAProfessor, label: 'Picking a Good Professor', hint: 'Student reviews and past grades', detail: '3 student sources' },
+      { id: SECTION_IDS.registration.registrationSteps, label: 'Registration Steps', hint: 'Add your classes in MyPortal, step by step', detail: '8 steps in MyPortal' },
+      { id: SECTION_IDS.registration.geRequirements, label: 'GE Requirements', hint: 'See which general education classes you need', detail: '2 steps in Degree Works' },
     ],
   },
   {
     path: ROUTE_PATHS.transferring,
     label: 'Transferring',
     sections: [
-      { id: SECTION_IDS.transferring.assist, label: 'ASSIST' },
-      { id: SECTION_IDS.transferring.transferAdmissionGuarantee, label: 'Transfer Admission Guarantee' },
-      { id: SECTION_IDS.transferring.honorsProgram, label: 'Honors Program' },
+      { id: SECTION_IDS.transferring.assist, label: 'ASSIST', hint: 'See which classes transfer to a UC or CSU', detail: '4 steps on ASSIST' },
+      { id: SECTION_IDS.transferring.transferAdmissionGuarantee, label: 'Transfer Admission Guarantee', hint: 'Guaranteed spot at 6 UCs if you qualify', detail: '4 steps + 6 UC campuses' },
+      { id: SECTION_IDS.transferring.honorsProgram, label: 'Honors Program', hint: 'Get honors recognition on your transcripts', detail: 'Eligibility and perks' },
+    ],
+  },
+  {
+    path: ROUTE_PATHS.studentResources,
+    label: 'Student Resources',
+    sections: [
+      { id: SECTION_IDS.studentResources.canvas, label: 'Canvas & Getting Started', hint: 'Log in, sample course and who to contact', detail: '4 steps + 3 help paths' },
+      { id: SECTION_IDS.studentResources.onlineClasses, label: 'Online Classes & Zoom', hint: 'Join Zoom, stay organized and browse syllabi', detail: 'Zoom steps + study habits' },
+      { id: SECTION_IDS.studentResources.academicTech, label: 'Academic & Tech Support', hint: 'Free tutoring, library, counseling and loaner laptops', detail: '4 campus support areas' },
+      { id: SECTION_IDS.studentResources.campusSupport, label: 'Basic Needs, Aid & Health', hint: 'Financial aid, food pantry, health and support centers', detail: '4 essential services' },
     ],
   },
   {
     path: ROUTE_PATHS.vtaCard,
     label: 'VTA Card',
-    sections: [{ id: SECTION_IDS.vtaCard.howToApply, label: 'How to Apply' }],
+    sections: [{ id: SECTION_IDS.vtaCard.howToApply, label: 'How to Apply', hint: 'Get your VTA bus card' }],
   },
   {
     path: ROUTE_PATHS.campusMap,
@@ -76,10 +96,10 @@ export const NAVIGATION_ITEMS = [
     path: ROUTE_PATHS.about,
     label: 'About Us',
     sections: [
-      { id: SECTION_IDS.about.ourGoal, label: 'Our Goal' },
-      { id: SECTION_IDS.about.activities, label: 'Activities' },
-      { id: SECTION_IDS.about.contactInformation, label: 'Contact Information' },
-      { id: SECTION_IDS.about.contributors, label: 'Project Contributors' },
+      { id: SECTION_IDS.about.ourGoal, label: 'Our Goal', hint: 'Why students built this guide' },
+      { id: SECTION_IDS.about.activities, label: 'Activities', hint: 'Coding projects and competitions' },
+      { id: SECTION_IDS.about.contactInformation, label: 'Contact Information', hint: 'Instagram, email and Discord' },
+      { id: SECTION_IDS.about.contributors, label: 'Project Contributors', hint: 'Students who made this site' },
     ],
   },
 ]

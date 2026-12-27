@@ -1,0 +1,555 @@
+/*
+  Motion: category filter feedback + press, 2-way hover ring,
+  selected building settle (campus-svg-node-select), single selection beacon
+  pulse (campus-svg-beacon-pulse), and floating pin callout entrance
+  (campus-svg-callout-in).
+*/
+.campus-svg-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-guide-card);
+  border-bottom: 4px solid var(--border-guide-lip);
+  border-radius: var(--radius-tab);
+  box-shadow: var(--card-highlight), var(--shadow-guide-card);
+  overflow: hidden;
+}
+
+.campus-svg-filters {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-tint);
+  border-bottom: 1.5px solid var(--border);
+}
+
+.campus-svg-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(11, 26, 19, 0.05);
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    transform 0.12s ease;
+}
+
+.campus-svg-filter-chip:hover {
+  background: var(--mint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.campus-svg-filter-chip:active {
+  transform: scale(0.96);
+}
+
+.campus-svg-filter-chip-active,
+.campus-svg-filter-chip-active:hover {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.campus-svg-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--map-canvas);
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.campus-svg-wrap.is-pannable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.campus-svg-wrap.is-dragging {
+  cursor: grabbing;
+}
+
+.campus-svg-controls {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1.5px solid var(--map-node-stroke);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.campus-svg-control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  background: var(--bg-card);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.campus-svg-control-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.campus-svg-control-btn + .campus-svg-control-btn {
+  border-top: 1px solid var(--border);
+}
+
+.campus-svg-control-btn:hover:not(:disabled) {
+  background: var(--bg-tint);
+}
+
+.campus-svg-control-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.campus-svg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Perimeter roads */
+.campus-svg-road {
+  stroke: var(--map-road);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.campus-svg-road-motorway {
+  stroke: var(--map-road-motorway);
+  stroke-width: 11;
+}
+
+.campus-svg-road-primary {
+  stroke: var(--map-road-primary);
+  stroke-width: 9;
+}
+
+.campus-svg-road-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--ink-muted);
+  paint-order: stroke;
+  stroke: var(--map-canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Real campus boundary & context shapes */
+.campus-svg-lawn {
+  fill: var(--map-lawn);
+  stroke: var(--map-lawn-stroke);
+  stroke-width: 1.5;
+}
+
+.campus-svg-context {
+  fill: var(--map-context);
+  stroke: var(--map-context-stroke);
+  stroke-width: 0.8;
+}
+
+.campus-svg-garden {
+  fill: var(--map-garden);
+  stroke: var(--map-garden-stroke);
+  stroke-width: 1;
+}
+
+.campus-svg-compass {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+}
+
+/* Interactive building & quad polygons */
+.campus-svg-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.campus-svg-node-box {
+  fill: var(--map-node-fill);
+  stroke: var(--map-node-stroke);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  transition: fill 0.18s var(--ease-out), stroke 0.18s var(--ease-out);
+}
+
+.campus-svg-node-soft .campus-svg-node-box {
+  fill: var(--map-node-soft-fill);
+  stroke: var(--map-node-soft-stroke);
+}
+
+.campus-svg-node-spotlight .campus-svg-node-box {
+  fill: var(--map-node-spotlight-fill);
+  stroke: var(--map-node-spotlight-stroke);
+}
+
+.campus-svg-node:hover .campus-svg-node-box,
+.campus-svg-node-hovered .campus-svg-node-box {
+  fill: var(--map-node-spotlight-fill);
+}
+
+.campus-svg-node-hovered .campus-svg-node-box {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-dasharray: 4 3;
+}
+
+.campus-svg-node:focus-visible .campus-svg-node-box {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+}
+
+.campus-svg-node-label {
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--ink);
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--map-label-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+@keyframes campus-svg-node-select {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.campus-svg-node-selected .campus-svg-node-box,
+.campus-svg-node-selected:hover .campus-svg-node-box,
+.campus-svg-node-list-hovered .campus-svg-node-box {
+  fill: var(--map-node-selected-fill);
+  stroke: var(--map-node-selected-stroke);
+  stroke-width: 1.75;
+}
+
+.campus-svg-node-selected .campus-svg-node-box {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: campus-svg-node-select 240ms var(--ease-out) both;
+}
+
+.campus-svg-node-selected .campus-svg-node-label,
+.campus-svg-node-list-hovered .campus-svg-node-label {
+  fill: var(--on-accent);
+  stroke: var(--map-node-selected-fill);
+  stroke-width: 3.5px;
+}
+
+/* Selection beacon behind active building */
+@keyframes campus-svg-beacon-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.campus-svg-beacon {
+  pointer-events: none;
+}
+
+.campus-svg-beacon-pulse {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: campus-svg-beacon-pulse 0.55s var(--ease-out) both;
+}
+
+.campus-svg-beacon-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+
+/* Hover-only top pin popover anchored to hovered building */
+@keyframes campus-svg-callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+}
+
+.campus-svg-callout-group {
+  pointer-events: none;
+}
+
+.campus-svg-callout-wrap {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.campus-svg-callout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.14rem;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  background: var(--bg-card);
+  border: 1.5px solid var(--map-node-stroke);
+  border-bottom: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-figure);
+  pointer-events: none;
+  animation: campus-svg-callout-in 0.2s var(--ease-out) both;
+}
+
+.campus-svg-callout-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.campus-svg-callout-top .campus-map-badge {
+  min-width: 2.2rem;
+  padding: 0.12rem 0.38rem;
+  font-size: 0.68rem;
+}
+
+.campus-svg-callout-hint {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.campus-svg-callout-tail {
+  fill: var(--bg-card);
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.campus-svg-callout-tail-up {
+  stroke: var(--map-node-stroke);
+  stroke-width: 1.5;
+}
+
+.campus-svg-callout-seam {
+  stroke: var(--bg-card);
+  stroke-width: 3.5;
+}
+
+.campus-svg-callout-dot {
+  fill: var(--accent);
+  stroke: var(--bg-card);
+  stroke-width: 1.5;
+}
+
+.campus-svg-callout-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campus-svg-callout-desc {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.28;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile 1-tap horizontal quick-jump strip (hidden on desktop) */
+.campus-svg-quick-strip {
+  display: none;
+}
+
+.campus-svg-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  min-height: 44px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(11, 26, 19, 0.05);
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.12s ease;
+}
+
+.campus-svg-quick-btn:hover {
+  background: var(--bg-tint);
+  border-color: var(--accent);
+}
+
+.campus-svg-quick-btn:active {
+  transform: scale(0.97);
+}
+
+.campus-svg-quick-btn.is-selected,
+.campus-svg-quick-btn.is-selected:hover {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.campus-svg-quick-code {
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  background: var(--mint);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.campus-svg-quick-btn.is-selected .campus-svg-quick-code {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--on-accent);
+}
+
+@media (pointer: coarse) {
+  .campus-svg-wrap {
+    touch-action: none;
+  }
+}
+
+@media (max-width: 60em) {
+  .campus-svg-card {
+    height: auto;
+  }
+
+  .campus-svg-wrap {
+    flex: none;
+  }
+
+  .campus-svg-canvas {
+    height: auto;
+    max-height: 52dvh;
+    aspect-ratio: 505 / 540;
+  }
+
+  .campus-svg-quick-strip {
+    display: flex;
+    flex: none;
+    gap: 0.4rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.45rem 0.75rem;
+    background: var(--bg-soft-white);
+    border-top: 1px solid var(--border);
+  }
+
+  .campus-svg-quick-strip::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 48em) {
+  .campus-svg-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .campus-svg-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .campus-svg-filter-chip {
+    flex: none;
+    min-height: 44px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .campus-svg-canvas {
+    height: clamp(19rem, 46dvh, 27rem);
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .campus-svg-control-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 38em) {
+  .campus-svg-callout-group {
+    display: none;
+  }
+}

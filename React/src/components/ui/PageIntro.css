@@ -1,0 +1,191 @@
+/*
+  Page title block: h1, summary line, "On this page" trail of section links.
+  Motion: TOC items enter in a brief staggered sequence on load; dots scale on
+  hover/focus and compress on active press.
+*/
+.page-intro {
+  margin: 0 0 1.35rem;
+}
+
+.page-intro-lead {
+  margin: 0.75rem 0 0;
+  max-width: 60ch;
+  color: var(--ink-muted);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+}
+
+/* "On this page" trail: a dot per section joined by a dotted line, like the step
+   lists below. Each line stretches to the next dot; the last dot has none. */
+.page-intro-toc ul {
+  display: flex;
+  margin: 1.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-intro-toc li {
+  position: relative;
+  flex: 1 0 auto;
+}
+
+.page-intro-toc li:last-child {
+  flex-grow: 0;
+}
+
+.page-intro-toc li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 19px;
+  right: 6px;
+  top: 5.5px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 10px);
+  opacity: 0.55;
+}
+
+.page-intro-toc button {
+  position: relative;
+  display: block;
+  min-height: 44px;
+  margin-right: 1.5rem;
+  padding: 1.15rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.page-intro-toc li:last-child button {
+  margin-right: 0;
+}
+
+.page-intro-toc-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 1px 2px rgba(11, 26, 19, 0.08);
+  transition: background-color 200ms var(--ease-out), scale 200ms var(--ease-out);
+}
+
+.page-intro-toc button:hover .page-intro-toc-dot,
+.page-intro-toc button:focus-visible .page-intro-toc-dot {
+  background: var(--accent);
+  scale: 1.2;
+}
+
+.page-intro-toc button:active .page-intro-toc-dot {
+  scale: 0.92;
+}
+
+@keyframes page-intro-toc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-intro-toc li {
+    animation: page-intro-toc-in 350ms var(--ease-out) both;
+  }
+
+  .page-intro-toc li:nth-child(1) { animation-delay: 80ms; }
+  .page-intro-toc li:nth-child(2) { animation-delay: 120ms; }
+  .page-intro-toc li:nth-child(3) { animation-delay: 160ms; }
+  .page-intro-toc li:nth-child(4) { animation-delay: 200ms; }
+}
+
+.page-intro-toc-label {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms var(--ease-out);
+}
+
+.page-intro-toc button:hover .page-intro-toc-label {
+  text-decoration-color: var(--accent-soft);
+}
+
+.page-intro-toc-detail {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+/* On the mint hill top (see `brushedWords` in PageIntro.jsx). */
+.page-intro-on-hills {
+  position: relative;
+}
+
+/* Full screen width (cqw: the <main> container), from the header to just below
+   the intro, so the hill line never crosses the intro text. */
+.page-intro-hills {
+  top: calc(-1 * var(--guide-page-top));
+  bottom: -0.5rem;
+  left: calc(50% - 50cqw);
+  width: 100cqw;
+}
+
+.page-intro-on-hills h1 {
+  color: var(--hero-ink);
+  font-size: clamp(2rem, 1.1rem + 3vw, 3.25rem);
+  letter-spacing: -0.022em;
+}
+
+.page-intro-on-hills .page-intro-lead {
+  margin-top: 0.55rem;
+  line-height: 1.45;
+}
+
+/* No room for one row: the trail runs down the page. */
+@media (max-width: 56em) {
+  .page-intro-toc ul {
+    display: block;
+    margin-top: 1rem;
+  }
+
+  .page-intro-toc li:not(:last-child)::after {
+    left: 5.5px;
+    right: auto;
+    top: 1.55rem;
+    bottom: -0.15rem;
+    width: 2px;
+    height: auto;
+    background: repeating-linear-gradient(var(--accent) 0 5px, transparent 5px 10px);
+  }
+
+  .page-intro-toc button {
+    width: 100%;
+    margin-right: 0;
+    padding: 0 0 0.8rem 1.75rem;
+  }
+
+  .page-intro-toc li:last-child button {
+    padding-bottom: 0;
+  }
+
+  .page-intro-toc-dot {
+    top: 0.3rem;
+  }
+}
+
+@media (max-width: 48em) {
+  .page-intro {
+    margin-bottom: 1.1rem;
+  }
+}
