@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ThemeMenu from './ThemeMenu'
 
 describe('ThemeMenu', () => {
@@ -8,6 +8,18 @@ describe('ThemeMenu', () => {
     window.localStorage.clear()
     delete document.documentElement.dataset.theme
     delete document.documentElement.dataset.mode
+  })
+
+  it('defaults to Forest light mode even when prefers-color-scheme is dark', () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true })
+    try {
+      render(<ThemeMenu />)
+      expect(document.documentElement.dataset.theme).toBe('forest')
+      expect(document.documentElement.dataset.mode).toBe('light')
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
   })
 
   it('toggles between light and dark mode and saves preference', async () => {

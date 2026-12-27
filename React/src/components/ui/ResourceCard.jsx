@@ -5,15 +5,27 @@ import './ResourceCard.css'
 // Home page card linking to one guide page, or a non-link placeholder article
 // when `to` is null. `icon` is a lucide-react component, `fact` a short true
 // detail about the guide (like "8 steps").
-export default function ResourceCard({ to, title, description, action, fact, icon: Icon, image, imageAlt }) {
+export default function ResourceCard({
+  to,
+  title,
+  description,
+  action,
+  fact,
+  icon: Icon,
+  image,
+  imageAlt,
+  imageFit = 'cover',
+}) {
   const Card = to ? Link : 'article'
   const cardClassName = to ? 'resource-card' : 'resource-card resource-card-placeholder'
+  const imageClassName =
+    imageFit === 'contain' ? 'resource-card-image resource-card-image-contain' : 'resource-card-image'
 
   return (
     <Card className={cardClassName} {...(to ? { to } : {})}>
       <div className="resource-card-photo">
         <div className="resource-card-image-frame">
-          <img className="resource-card-image" src={image} alt={imageAlt} width="528" height="280" />
+          <img className={imageClassName} src={image} alt={imageAlt} width="528" height="280" />
         </div>
         <svg className="resource-card-wave" viewBox="0 0 264 20" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 20V11C60 2 120 1 180 7C215 10 240 9 264 4V20Z" />

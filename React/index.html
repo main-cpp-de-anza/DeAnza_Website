@@ -16,8 +16,6 @@
           var savedMode = localStorage.getItem('deanza-guide-mode');
           if (savedMode === 'light' || savedMode === 'dark') {
             mode = savedMode;
-          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            mode = 'dark';
           }
         } catch (e) {}
         document.documentElement.dataset.theme = theme;

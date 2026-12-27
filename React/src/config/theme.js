@@ -31,10 +31,7 @@ export function readSavedMode() {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY)
     if (saved === 'light' || saved === 'dark') return saved
   } catch {
-    // Ignore storage access errors and fall back to system preference.
-  }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return 'dark'
+    // Ignore storage access errors and fall back to the default mode.
   }
   return DEFAULT_MODE
 }

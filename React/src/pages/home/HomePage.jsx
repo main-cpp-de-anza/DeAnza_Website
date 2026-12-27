@@ -83,6 +83,7 @@ const RESOURCE_CARDS = [
     icon: Briefcase,
     image: campusJobCardImage,
     imageAlt: 'Campus student employment',
+    imageFit: 'contain',
   },
 ]
 
