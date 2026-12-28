@@ -20,6 +20,7 @@ test('each resource card links to its guide page', () => {
   expect(screen.getByRole('link', { name: /student resources/i })).toHaveAttribute('href', ROUTE_PATHS.studentResources)
   expect(screen.getByRole('link', { name: /vta card/i })).toHaveAttribute('href', ROUTE_PATHS.vtaCard)
   expect(screen.getByRole('link', { name: /campus map/i })).toHaveAttribute('href', ROUTE_PATHS.campusMap)
+  expect(screen.getByRole('link', { name: /student jobs/i })).toHaveAttribute('href', ROUTE_PATHS.studentJobs)
 })
 
 test('each resource card shows its image', () => {
@@ -32,13 +33,12 @@ test('each resource card shows its image', () => {
   expect(screen.getByAltText('Campus student employment')).toBeInTheDocument()
 })
 
-test('shows Campus Job as a non-clickable placeholder card', () => {
+test('shows Student Jobs card linking to the student jobs page', () => {
   renderHomePage()
-  const card = screen.getByRole('heading', { name: 'Campus Job' }).closest('article')
-  expect(card).toBeInTheDocument()
-  expect(card).not.toHaveAttribute('href')
-  expect(screen.queryByRole('link', { name: /campus job/i })).not.toBeInTheDocument()
-  expect(within(card).getByText('Coming soon')).toBeInTheDocument()
+  const card = screen.getByRole('link', { name: /student jobs/i })
+  expect(card).toHaveAttribute('href', ROUTE_PATHS.studentJobs)
+  expect(within(card).getByText('Explore campus jobs')).toBeInTheDocument()
+  expect(within(card).getByText('10 roles')).toBeInTheDocument()
 })
 
 test('shows the welcome title and the ask-the-chatbot panel', () => {

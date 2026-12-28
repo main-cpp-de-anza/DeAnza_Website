@@ -1,0 +1,613 @@
+/*
+  Student Jobs page.
+  Motion (why): section cards rise into place on load in reading order, and
+  each section title's underline sweeps left to right as it scrolls into view.
+  Reduced motion is handled in global.css and guarded with prefers-reduced-motion.
+*/
+
+.student-jobs-table-wrap {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.student-jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.student-jobs-table thead th {
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-tint);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.student-jobs-table tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 150ms ease;
+}
+
+.student-jobs-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.student-jobs-table tbody tr:hover {
+  background: var(--bg-tint);
+}
+
+.student-jobs-table tbody th,
+.student-jobs-table tbody td {
+  padding: 0.7rem 0.9rem;
+  vertical-align: middle;
+}
+
+.student-jobs-table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.student-jobs-table tbody td {
+  color: var(--ink-muted);
+}
+
+.student-jobs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.student-jobs-status {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+
+.student-jobs-status-eligible {
+  background: var(--bg-tint);
+  color: var(--accent);
+  border-color: var(--border-on-mint);
+}
+
+.student-jobs-status-confirm {
+  background: var(--bg-soft-white);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.student-jobs-status-ineligible {
+  background: var(--bg-page);
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+
+.student-jobs-req-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.student-jobs-req-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.15rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(11, 26, 19, 0.05);
+}
+
+.student-jobs-req-card h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.student-jobs-req-list {
+  margin: 0 0 0.75rem;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.student-jobs-req-list strong {
+  color: var(--ink);
+}
+
+.student-jobs-req-links {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.student-jobs-req-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: auto;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.student-jobs-req-links .student-jobs-req-link {
+  margin-top: 0;
+}
+
+.student-jobs-req-link svg {
+  flex: none;
+  transition: transform 180ms var(--ease-out), color 180ms ease;
+}
+
+.student-jobs-req-link:hover svg {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.student-jobs-updated {
+  margin: 1rem 0 0;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.student-jobs-divider {
+  margin: 1.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.student-jobs-role-block h3 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.student-jobs-role-block h4 {
+  margin: 1.15rem 0 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.student-jobs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  list-style: none;
+}
+
+.student-jobs-facts li {
+  padding: 0.35rem 0.65rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.student-jobs-facts strong {
+  color: var(--ink);
+}
+
+.student-jobs-center-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.student-jobs-center-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.student-jobs-center-card h5 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.student-jobs-center-subjects {
+  margin: 0 0 0.45rem;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.student-jobs-center-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+}
+
+.student-jobs-center-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.student-jobs-center-actions a svg,
+.student-jobs-inline-ext svg {
+  flex: none;
+  transition: transform 180ms var(--ease-out), color 180ms ease;
+}
+
+.student-jobs-center-actions a:hover svg,
+.student-jobs-inline-ext:hover svg {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.student-jobs-center-contact {
+  margin: 0.35rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.student-jobs-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.student-jobs-subpanel {
+  padding: 0.9rem 1rem;
+  background: var(--bg-soft-white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.student-jobs-subpanel h4 {
+  margin: 0 0 0.45rem;
+}
+
+.student-jobs-subpanel ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.student-jobs-apply-line {
+  margin: 1rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.student-jobs-apply-line strong {
+  color: var(--ink);
+}
+
+.student-jobs-inline-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.student-jobs-contact-box {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.student-jobs-contact-box strong {
+  color: var(--ink);
+}
+
+.student-jobs-contact-line {
+  margin: 0.35rem 0 0;
+}
+
+.student-jobs-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.student-jobs-action-row .student-jobs-req-link {
+  margin-top: 0;
+}
+
+.student-jobs-ocl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.student-jobs-ocl-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem;
+  background: var(--bg-tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.student-jobs-ocl-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.student-jobs-ocl-head h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.student-jobs-ocl-card p {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.student-jobs-ocl-card .student-jobs-center-actions {
+  margin-top: auto;
+}
+
+.student-jobs-ocl-reqs {
+  margin-top: 1rem;
+}
+
+/* Screenshots with a ring on the thing to click (see Figure.jsx). */
+.student-jobs-focus-ocl-open { --figure-ratio: calc(945 / 620); }
+.student-jobs-focus-ocl-m365 { --figure-ratio: calc(970 / 725); }
+.student-jobs-focus-ocl-contact { --figure-cap-w: 14rem; --figure-ratio: calc(290 / 810); }
+.student-jobs-focus-psa-download { --figure-ratio: calc(1270 / 320); }
+.student-jobs-focus-psa-submit { --figure-ratio: calc(1270 / 505); }
+.student-jobs-focus-handshake-login { --figure-cap-w: 24rem; --figure-ratio: calc(640 / 410); }
+.student-jobs-focus-handshake-card { --figure-cap-w: 19rem; --figure-ratio: calc(315 / 240); }
+.student-jobs-focus-handshake-sso { --figure-ratio: calc(975 / 505); }
+.student-jobs-focus-handshake-apply { --figure-cap-w: 28rem; --figure-ratio: calc(1372 / 1084); }
+
+.student-jobs-focus-ocl-open .figure-marker,
+.student-jobs-focus-ocl-m365 .figure-marker,
+.student-jobs-focus-ocl-contact .figure-marker,
+.student-jobs-focus-psa-download .figure-marker,
+.student-jobs-focus-psa-submit .figure-marker,
+.student-jobs-focus-handshake-login .figure-marker,
+.student-jobs-focus-handshake-card .figure-marker,
+.student-jobs-focus-handshake-sso .figure-marker,
+.student-jobs-focus-handshake-apply .figure-marker {
+  border-radius: var(--radius);
+}
+
+/* OCL Step 1: OPEN heading on DASG Flea Market listing. */
+.student-jobs-focus-ocl-open .figure-marker {
+  left: 2%;
+  top: 61%;
+  width: 93%;
+  height: 11%;
+}
+
+/* OCL Step 2: user@fhda.edu sign-in instruction. */
+.student-jobs-focus-ocl-m365 .figure-marker {
+  left: 72%;
+  top: 72%;
+  width: 24%;
+  height: 22%;
+}
+
+/* OCL Step 4: contact details and HCC Room 157 location. */
+.student-jobs-focus-ocl-contact .figure-marker {
+  left: 4%;
+  top: 40%;
+  width: 92%;
+  height: 56%;
+}
+
+/* PSA Step 1: PSA application form link. */
+.student-jobs-focus-psa-download .figure-marker {
+  left: 19.2%;
+  top: 66.2%;
+  width: 26.3%;
+  height: 14.4%;
+}
+
+/* PSA Step 3: CSO email addresses. */
+.student-jobs-focus-psa-submit .figure-marker {
+  left: 3.5%;
+  top: 85%;
+  width: 88%;
+  height: 11%;
+}
+
+/* Handshake Step 1: Login with De Anza MyPortal button. */
+.student-jobs-focus-handshake-login .figure-marker {
+  left: 10.9%;
+  top: 54.9%;
+  width: 75%;
+  height: 14.4%;
+}
+
+/* Handshake Step 2: VISIT button on MyPortal card. */
+.student-jobs-focus-handshake-card .figure-marker {
+  left: 13.5%;
+  top: 66.5%;
+  width: 17.5%;
+  height: 13.5%;
+}
+
+/* Handshake Step 3: Set up Single Sign On instruction. */
+.student-jobs-focus-handshake-sso .figure-marker {
+  left: 7.5%;
+  top: 47%;
+  width: 57%;
+  height: 12.5%;
+}
+
+/* Handshake Step 5: Apply button on job posting. */
+.student-jobs-focus-handshake-apply .figure-marker {
+  left: 31.5%;
+  top: 25.8%;
+  width: 10%;
+  height: 7.8%;
+}
+
+@media (max-width: 44em) {
+  .student-jobs-table-wrap {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .student-jobs-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .student-jobs-table,
+  .student-jobs-table tbody,
+  .student-jobs-table tr,
+  .student-jobs-table th,
+  .student-jobs-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .student-jobs-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .student-jobs-table tbody tr {
+    padding: 0.75rem 0.9rem;
+    background: var(--bg-soft-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .student-jobs-table tbody tr:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .student-jobs-table tbody th,
+  .student-jobs-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+  }
+
+  .student-jobs-table tbody th {
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 1rem;
+  }
+
+  .student-jobs-table tbody td::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .student-jobs-req-grid,
+  .student-jobs-center-grid,
+  .student-jobs-ocl-grid,
+  .student-jobs-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Entrance: cards rise into place. */
+@keyframes student-jobs-card-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .student-jobs-page > .guide-section {
+    animation: student-jobs-card-rise 600ms var(--ease-out) both;
+  }
+
+  .student-jobs-page > .guide-section:nth-of-type(2) { animation-delay: 70ms; }
+  .student-jobs-page > .guide-section:nth-of-type(3) { animation-delay: 140ms; }
+  .student-jobs-page > .guide-section:nth-of-type(4) { animation-delay: 210ms; }
+  .student-jobs-page > .guide-section:nth-of-type(5) { animation-delay: 280ms; }
+}
+
+/* Scroll-linked: underline sweep across section headings. */
+@keyframes student-jobs-highlight-sweep {
+  from {
+    background-size: 0% 0.36em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .student-jobs-page .guide-section {
+      view-timeline: --student-jobs-section block;
+    }
+
+    .student-jobs-page .guide-section h2 {
+      animation: student-jobs-highlight-sweep var(--ease-out) both;
+      animation-timeline: --student-jobs-section;
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}

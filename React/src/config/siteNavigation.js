@@ -20,6 +20,7 @@ export const ROUTE_PATHS = {
   studentResources: '/student-resources',
   vtaCard: '/vta-card',
   campusMap: '/campus-map',
+  studentJobs: '/student-jobs',
   about: '/about',
 }
 
@@ -43,6 +44,13 @@ export const SECTION_IDS = {
   },
   vtaCard: {
     howToApply: 'how-to-apply',
+  },
+  studentJobs: {
+    overview: 'overview',
+    sscCdc: 'ssc-cdc',
+    villages: 'villages',
+    oclPolice: 'ocl-police',
+    handshake: 'handshake',
   },
   about: {
     ourGoal: 'our-goal',
@@ -91,6 +99,42 @@ export const NAVIGATION_ITEMS = [
     path: ROUTE_PATHS.campusMap,
     label: 'Campus Map',
     sections: [],
+  },
+  {
+    path: ROUTE_PATHS.studentJobs,
+    label: 'Student Jobs',
+    sections: [
+      {
+        id: SECTION_IDS.studentJobs.overview,
+        label: 'Overview',
+        hint: 'Compare pay, GPA, F-1 status and hiring rules',
+        detail: '10 roles + rules',
+      },
+      {
+        id: SECTION_IDS.studentJobs.sscCdc,
+        label: 'SSC & CDC',
+        hint: 'Peer tutoring centers and childcare roles',
+        detail: 'Tutoring & childcare',
+      },
+      {
+        id: SECTION_IDS.studentJobs.villages,
+        label: 'Villages',
+        hint: 'Guided Pathways Student Ambassador and VAST Coach',
+        detail: 'Ambassador & VAST',
+      },
+      {
+        id: SECTION_IDS.studentJobs.oclPolice,
+        label: 'OCL & Police',
+        hint: 'Office of College Life and Police Student Aide roles',
+        detail: '5 campus roles',
+      },
+      {
+        id: SECTION_IDS.studentJobs.handshake,
+        label: 'Handshake',
+        hint: 'Campus jobs, off-campus jobs and internships',
+        detail: 'Jobs & internships',
+      },
+    ],
   },
   {
     path: ROUTE_PATHS.about,
