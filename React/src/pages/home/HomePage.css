@@ -144,6 +144,13 @@
   }
 }
 
+/* Laptops: keep hero title proportional to laptop height. */
+@media (min-width: 48.0625em) and (max-width: 85.375em) {
+  .home-hero-title {
+    font-size: clamp(2.4rem, min(1.1rem + 4.4vw, 1.5rem + 6.4vh), 4.25rem);
+  }
+}
+
 @media (max-width: 62.5em) {
   .home-card-grid > * {
     flex: 0 1 calc((100% - 1.25rem) / 2);

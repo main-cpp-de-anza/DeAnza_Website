@@ -304,6 +304,22 @@
   cursor: not-allowed;
 }
 
+@media (min-width: 48.0625em) and (max-width: 85.375em) {
+  .chatbot-wrapper {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .chatbot-trigger {
+    width: 48px;
+    height: 48px;
+  }
+
+  .chatbot-window {
+    bottom: 64px;
+  }
+}
+
 /* Phones: smaller button, panel spans the screen width. */
 @media (max-width: 37.5em) {
   .chatbot-wrapper {

@@ -53,6 +53,7 @@ const RESOURCE_CARDS = [
     icon: BookOpen,
     image: studentResourcesCardImage,
     imageAlt: 'Student resources and Canvas guidance',
+    imagePosition: 'center',
   },
   {
     to: ROUTE_PATHS.vtaCard,

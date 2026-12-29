@@ -276,7 +276,34 @@
   }
 }
 
-@container site-header (max-width: 72rem) {
+@media (min-width: 48.0625em) and (max-width: 85.375em) {
+  .nav-container {
+    gap: 0.55rem;
+  }
+
+  .brand img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-name {
+    font-size: 1.1rem;
+  }
+
+  .desktop-nav > ul {
+    gap: 0.45rem;
+  }
+
+  .nav-item-wrapper.is-set-apart {
+    padding-left: 0.5rem;
+  }
+
+  .nav-page-link {
+    font-size: 0.93rem;
+  }
+}
+
+@container site-header (max-width: 68rem) {
   .nav-container {
     gap: 0.5rem;
   }

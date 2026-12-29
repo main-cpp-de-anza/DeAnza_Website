@@ -48,6 +48,10 @@ a.resource-card:active {
   padding: 0 0 10px;
 }
 
+.resource-card-image-center {
+  object-position: center;
+}
+
 a.resource-card:hover .resource-card-image {
   transform: scale(1.05);
 }

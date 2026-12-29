@@ -15,11 +15,17 @@ export default function ResourceCard({
   image,
   imageAlt,
   imageFit = 'cover',
+  imagePosition = 'top',
 }) {
   const Card = to ? Link : 'article'
   const cardClassName = to ? 'resource-card' : 'resource-card resource-card-placeholder'
-  const imageClassName =
-    imageFit === 'contain' ? 'resource-card-image resource-card-image-contain' : 'resource-card-image'
+  const imageClassName = [
+    'resource-card-image',
+    imageFit === 'contain' ? 'resource-card-image-contain' : '',
+    imagePosition === 'center' ? 'resource-card-image-center' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <Card className={cardClassName} {...(to ? { to } : {})}>

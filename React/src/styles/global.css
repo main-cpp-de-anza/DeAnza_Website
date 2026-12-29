@@ -281,6 +281,19 @@ h2[tabindex='-1']:focus {
   border: 0;
 }
 
+/* Laptops with 125-175% OS scaling (769px-1366px CSS width): scale rem down
+   slightly so the handout matches how it reads on a full desktop monitor. */
+@media (min-width: 48.0625em) and (max-width: 85.375em) {
+  html {
+    font-size: 87.5%;
+  }
+
+  :root {
+    --header-height: 60px;
+    --page-gutter: 4rem;
+  }
+}
+
 @media (max-width: 48em) {
   :root {
     --page-gutter: 2.5rem;  /* total of both sides */
