@@ -75,6 +75,12 @@
   transition: background-color 200ms var(--ease-out), scale 200ms var(--ease-out);
 }
 
+/* First section dot is filled on load to mark the starting position. */
+.page-intro-toc li:first-child .page-intro-toc-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--mint), 0 0 0 4.5px var(--accent-soft);
+}
+
 .page-intro-toc button:hover .page-intro-toc-dot,
 .page-intro-toc button:focus-visible .page-intro-toc-dot {
   background: var(--accent);

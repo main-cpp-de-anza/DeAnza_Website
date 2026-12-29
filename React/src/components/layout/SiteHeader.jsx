@@ -1,11 +1,57 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ChevronDown, Menu, X } from 'lucide-react'
+import {
+  Award,
+  BookOpen,
+  Briefcase,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Code2,
+  Compass,
+  FileText,
+  GraduationCap,
+  HeartHandshake,
+  Laptop,
+  ListChecks,
+  Mail,
+  Menu,
+  Search,
+  Shield,
+  ShieldCheck,
+  Target,
+  Users,
+  Video,
+  X,
+} from 'lucide-react'
 import deanzaLogo from '../../assets/deanza-logo.png'
-import { NAVIGATION_ITEMS, ROUTE_PATHS } from '../../config/siteNavigation'
+import { NAVIGATION_ITEMS, ROUTE_PATHS, SECTION_IDS } from '../../config/siteNavigation'
 import { sectionLink } from './sectionScrolling'
 import ThemeMenu from './ThemeMenu'
 import './SiteHeader.css'
+
+const SECTION_ICONS = {
+  [SECTION_IDS.registration.priorityRegistration]: Clock,
+  [SECTION_IDS.registration.pickingAProfessor]: Users,
+  [SECTION_IDS.registration.registrationSteps]: ListChecks,
+  [SECTION_IDS.registration.geRequirements]: GraduationCap,
+  [SECTION_IDS.transferring.assist]: Search,
+  [SECTION_IDS.transferring.transferAdmissionGuarantee]: ShieldCheck,
+  [SECTION_IDS.transferring.honorsProgram]: Award,
+  [SECTION_IDS.studentResources.canvas]: Laptop,
+  [SECTION_IDS.studentResources.onlineClasses]: Video,
+  [SECTION_IDS.studentResources.academicTech]: BookOpen,
+  [SECTION_IDS.studentResources.campusSupport]: HeartHandshake,
+  [SECTION_IDS.studentJobs.overview]: Briefcase,
+  [SECTION_IDS.studentJobs.sscCdc]: BookOpen,
+  [SECTION_IDS.studentJobs.villages]: Compass,
+  [SECTION_IDS.studentJobs.oclPolice]: Shield,
+  [SECTION_IDS.studentJobs.handshake]: FileText,
+  [SECTION_IDS.about.ourGoal]: Target,
+  [SECTION_IDS.about.activities]: Code2,
+  [SECTION_IDS.about.contactInformation]: Mail,
+  [SECTION_IDS.about.contributors]: Users,
+}
 
 // Menu items and their section links come from src/config/siteNavigation.js.
 
@@ -32,13 +78,20 @@ function hasFocusLeft(event) {
 function SectionLinks({ item, id, className, onNavigate }) {
   return (
     <ul id={id} className={className}>
-      {item.sections.map((section) => (
-        <li key={section.id}>
-          <Link className="nav-section-link" to={sectionLink(item.path, section.id)} onClick={onNavigate}>
-            <span className="nav-section-label">{section.label}</span>
-          </Link>
-        </li>
-      ))}
+      {item.sections.map((section) => {
+        const Icon = SECTION_ICONS[section.id] || FileText
+        return (
+          <li key={section.id}>
+            <Link className="nav-section-link" to={sectionLink(item.path, section.id)} onClick={onNavigate}>
+              <span className="nav-section-icon" aria-hidden="true">
+                <Icon size={15} />
+              </span>
+              <span className="nav-section-label">{section.label}</span>
+              <ChevronRight className="nav-section-arrow" size={14} aria-hidden="true" />
+            </Link>
+          </li>
+        )
+      })}
     </ul>
   )
 }
