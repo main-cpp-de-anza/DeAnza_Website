@@ -12,13 +12,26 @@ import {
 } from './campusLocations'
 import './CampusMapPage.css'
 
+const MOBILE_MEDIA_QUERY = '(max-width: 48em)'
+
+function getDefaultOpenCategories() {
+  const isMobile =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(MOBILE_MEDIA_QUERY).matches
+
+  return isMobile
+    ? new Set(DEFAULT_OPEN_CATEGORIES)
+    : new Set(CAMPUS_CATEGORIES.map((category) => category.id))
+}
+
 export default function CampusMapPage() {
   const [selectedId, setSelectedId] = useState(DEFAULT_LOCATION_ID)
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('all')
   const [mapHoveredId, setMapHoveredId] = useState(null)
   const [listHoveredId, setListHoveredId] = useState(null)
-  const [openCategories, setOpenCategories] = useState(() => new Set(DEFAULT_OPEN_CATEGORIES))
+  const [openCategories, setOpenCategories] = useState(getDefaultOpenCategories)
   const [isMobileBrowseOpen, setIsMobileBrowseOpen] = useState(false)
   const [isMobileResultsOpen, setIsMobileResultsOpen] = useState(false)
   const searchInputRef = useRef(null)
@@ -89,11 +102,13 @@ export default function CampusMapPage() {
 
   const highlightedIds = isSearching
     ? new Set(searchResults.map((loc) => loc.id))
-    : new Set(
-        CAMPUS_LOCATIONS.filter((loc) => openCategories.has(loc.categoryId)).map(
-          (loc) => loc.id,
-        ),
-      )
+    : openCategories.size < CAMPUS_CATEGORIES.length
+      ? new Set(
+          CAMPUS_LOCATIONS.filter((loc) => openCategories.has(loc.categoryId)).map(
+            (loc) => loc.id,
+          ),
+        )
+      : new Set()
 
   const renderLocationRow = (loc) => {
     const isSelected = loc.id === selectedId

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Maximize2, Minus, Plus } from 'lucide-react'
+import { MapPin, Maximize2, Minus, Plus, X } from 'lucide-react'
 import {
   CAMPUS_BOUNDARY,
   MAP_CONTEXT_POLYGONS,
@@ -9,8 +9,8 @@ import {
 } from './campusMapGeometry'
 import './CampusSvgMap.css'
 
-const CALLOUT_WIDTH = 224
-const CALLOUT_HEIGHT = 86
+const CALLOUT_WIDTH = 236
+const CALLOUT_HEIGHT = 90
 const TAIL_GAP = 14
 const VIEWBOX_MIN_X = 72
 const VIEWBOX_MIN_Y = 8
@@ -195,6 +195,7 @@ export default function CampusSvgMap({
   })
   const [trackedSelectedId, setTrackedSelectedId] = useState(selected.id)
   const [lastMapClickId, setLastMapClickId] = useState(null)
+  const [pinnedPopoverId, setPinnedPopoverId] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
 
   useEffect(() => {
@@ -347,32 +348,48 @@ export default function CampusSvgMap({
     return () => el.removeEventListener('wheel', handleWheel)
   }, [])
 
+  useEffect(() => {
+    if (!pinnedPopoverId) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setPinnedPopoverId(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [pinnedPopoverId])
+
   // Center on the selected building when changed from the directory, category chips, or quick-jump strip.
   if (selected.id !== trackedSelectedId) {
     setTrackedSelectedId(selected.id)
-    if (lastMapClickId !== selected.id && selectedBounds) {
-      if (isMobileViewport() && zoom < MOBILE_FOCUS_ZOOM) {
-        const focusView = computeViewBox(containerSize, MOBILE_FOCUS_ZOOM, pan)
-        setZoom(focusView.effectiveZoom)
-        setPan({
-          x: selectedBounds.cx - focusView.vbW / 2,
-          y: selectedBounds.cy - focusView.vbH / 2,
-        })
-      } else {
-        setPan({
-          x: selectedBounds.cx - view.vbW / 2,
-          y: selectedBounds.cy - view.vbH / 2,
-        })
+    if (lastMapClickId !== selected.id) {
+      setPinnedPopoverId(null)
+      if (selectedBounds) {
+        if (isMobileViewport() && zoom < MOBILE_FOCUS_ZOOM) {
+          const focusView = computeViewBox(containerSize, MOBILE_FOCUS_ZOOM, pan)
+          setZoom(focusView.effectiveZoom)
+          setPan({
+            x: selectedBounds.cx - focusView.vbW / 2,
+            y: selectedBounds.cy - focusView.vbH / 2,
+          })
+        } else {
+          setPan({
+            x: selectedBounds.cx - view.vbW / 2,
+            y: selectedBounds.cy - view.vbH / 2,
+          })
+        }
       }
     }
   }
 
-  const hovered = !isDragging && mapHoveredId ? locationById.get(mapHoveredId) : null
-  const hoveredShape = hovered
-    ? MAP_LOCATION_SHAPES.find((shape) => shape.id === hovered.id)
+  const activeCalloutId = !isDragging ? mapHoveredId || pinnedPopoverId : null
+  const calloutLoc = activeCalloutId ? locationById.get(activeCalloutId) : null
+  const isPinnedCallout = Boolean(calloutLoc && calloutLoc.id === pinnedPopoverId)
+  const calloutShape = calloutLoc
+    ? MAP_LOCATION_SHAPES.find((shape) => shape.id === calloutLoc.id)
     : null
-  const hoveredBounds = getShapeBounds(hoveredShape)
-  const calloutLayout = getTopPinLayout(hoveredBounds, {
+  const calloutBounds = getShapeBounds(calloutShape)
+  const calloutLayout = getTopPinLayout(calloutBounds, {
     minX: view.vbX,
     minY: view.vbY,
     width: view.vbW,
@@ -387,6 +404,7 @@ export default function CampusSvgMap({
       return
     }
     setLastMapClickId(id)
+    setPinnedPopoverId(id)
     onSelectLocation(id)
   }
 
@@ -394,6 +412,7 @@ export default function CampusSvgMap({
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       setLastMapClickId(id)
+      setPinnedPopoverId(id)
       onSelectLocation(id)
     }
   }
@@ -416,7 +435,7 @@ export default function CampusSvgMap({
 
   const handlePointerDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    if (event.target.closest('.campus-svg-controls')) return
+    if (event.target.closest('.campus-svg-controls, .campus-svg-callout-group')) return
 
     activePointersRef.current.set(event.pointerId, {
       x: event.clientX,
@@ -626,6 +645,11 @@ export default function CampusSvgMap({
           viewBox={`${view.vbX} ${view.vbY} ${view.vbW} ${view.vbH}`}
           role="group"
           aria-label="Interactive De Anza College campus map"
+          onClick={(event) => {
+            if (!event.target.closest('.campus-svg-node, .campus-svg-callout-group')) {
+              setPinnedPopoverId(null)
+            }
+          }}
         >
           {/* Perimeter roads */}
           {MAP_ROADS.map((road, idx) => (
@@ -742,12 +766,11 @@ export default function CampusSvgMap({
             N ^
           </text>
 
-          {/* Hover-only top pin popover pointing to the hovered building */}
-          {hovered && calloutLayout && (
+          {/* Top pin popover anchored to hovered or clicked building */}
+          {calloutLoc && calloutLayout && (
             <g
-              key={`callout-${hovered.id}`}
+              key={`callout-${calloutLoc.id}`}
               className="campus-svg-callout-group"
-              aria-hidden="true"
             >
               <foreignObject
                 className="campus-svg-callout-wrap"
@@ -758,13 +781,37 @@ export default function CampusSvgMap({
               >
                 <div className="campus-svg-callout">
                   <div className="campus-svg-callout-top">
-                    <span className="campus-map-badge">{hovered.code}</span>
-                    <span className="campus-svg-callout-hint">
-                      {hovered.id === selected.id ? 'Selected' : 'Click to select'}
-                    </span>
+                    <span className="campus-map-badge">{calloutLoc.code}</span>
+                    <div className="campus-svg-callout-actions">
+                      <a
+                        className="campus-svg-callout-link"
+                        href={calloutLoc.mapUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Open ${calloutLoc.name} in Google Maps (map popover)`}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <MapPin size={11} aria-hidden="true" />
+                        <span>Maps</span>
+                      </a>
+                      {isPinnedCallout && (
+                        <button
+                          type="button"
+                          className="campus-svg-callout-close"
+                          aria-label="Close building details"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setPinnedPopoverId(null)
+                            onMapHoverLocation?.(null)
+                          }}
+                        >
+                          <X size={12} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <strong className="campus-svg-callout-title">{hovered.name}</strong>
-                  <p className="campus-svg-callout-desc">{hovered.description}</p>
+                  <strong className="campus-svg-callout-title">{calloutLoc.name}</strong>
+                  <p className="campus-svg-callout-desc">{calloutLoc.description}</p>
                 </div>
               </foreignObject>
               <path

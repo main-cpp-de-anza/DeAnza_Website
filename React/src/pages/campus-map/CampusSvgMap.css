@@ -333,7 +333,7 @@
 
 .campus-svg-callout-wrap {
   overflow: visible;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .campus-svg-callout {
@@ -350,7 +350,7 @@
   border-bottom: 3px solid var(--accent);
   border-radius: var(--radius);
   box-shadow: var(--shadow-figure);
-  pointer-events: none;
+  pointer-events: auto;
   animation: campus-svg-callout-in 0.2s var(--ease-out) both;
 }
 
@@ -367,10 +367,59 @@
   font-size: 0.68rem;
 }
 
-.campus-svg-callout-hint {
-  color: var(--ink-muted);
+.campus-svg-callout-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.campus-svg-callout-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-soft-white);
+  color: var(--accent);
   font-size: 0.68rem;
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.campus-svg-callout-link:hover {
+  background: var(--bg-tint);
+  border-color: var(--accent);
+}
+
+.campus-svg-callout-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-soft-white);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.campus-svg-callout-close:hover {
+  color: var(--accent);
+  background: var(--bg-tint);
+  border-color: var(--border-strong);
+}
+
+.campus-svg-callout-tail,
+.campus-svg-callout-seam,
+.campus-svg-callout-dot {
+  pointer-events: none;
 }
 
 .campus-svg-callout-tail {

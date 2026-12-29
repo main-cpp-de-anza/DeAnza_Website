@@ -9,19 +9,22 @@ test('renders h1, h2, and interactive campus map', () => {
   expect(screen.getByRole('group', { name: 'Interactive De Anza College campus map' })).toBeInTheDocument()
 })
 
-test('Student Resources is expanded by default and other groups are collapsed', () => {
+test('all directory groups are expanded by default on desktop without spotlighting all buildings', () => {
   render(<CampusMapPage />)
 
   expect(screen.getByRole('button', { name: /Student Resources/i })).toHaveAttribute('aria-expanded', 'true')
-  expect(screen.getByRole('button', { name: /Classroom Quads & Buildings/i })).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.getByRole('button', { name: /Parking & VTA Transit/i })).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.getByRole('button', { name: /Athletics & Fields/i })).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('button', { name: /Classroom Quads & Buildings/i })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: /Parking & VTA Transit/i })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: /Athletics & Fields/i })).toHaveAttribute('aria-expanded', 'true')
 
   expect(screen.getByRole('link', { name: 'Open Registration & Student Services in Google Maps' })).toHaveAttribute(
     'href',
     'https://maps.app.goo.gl/ohuxoV8d51iN2Y3z5',
   )
-  expect(screen.queryByRole('link', { name: 'Open Tennis Court in Google Maps' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Open Tennis Court in Google Maps' })).toHaveAttribute(
+    'href',
+    'https://maps.app.goo.gl/DhHkRStSGSjnJjvm6',
+  )
 
   const map = screen.getByRole('group', { name: 'Interactive De Anza College campus map' })
   const hinsonNode = within(map).getByRole('button', { name: /Hinson Campus Center:/i })
@@ -29,16 +32,22 @@ test('Student Resources is expanded by default and other groups are collapsed', 
   const atcNode = within(map).getByRole('button', { name: /Advanced Technology Center:/i })
 
   expect(hinsonNode).toHaveClass('campus-svg-node-selected')
-  expect(libraryNode).toHaveClass('campus-svg-node-spotlight')
+  expect(libraryNode).not.toHaveClass('campus-svg-node-spotlight')
   expect(atcNode).not.toHaveClass('campus-svg-node-spotlight')
   expect(atcNode).not.toHaveClass('campus-svg-node-dimmed')
 })
 
-test('expanding a group reveals its Google Maps links with target=_blank', async () => {
+test('toggling a group hides and reveals its Google Maps links with target=_blank', async () => {
   const user = userEvent.setup()
   render(<CampusMapPage />)
 
-  await user.click(screen.getByRole('button', { name: /Athletics & Fields/i }))
+  const athleticsToggle = screen.getByRole('button', { name: /Athletics & Fields/i })
+  expect(screen.getByRole('link', { name: 'Open Tennis Court in Google Maps' })).toBeInTheDocument()
+
+  await user.click(athleticsToggle)
+  expect(screen.queryByRole('link', { name: 'Open Tennis Court in Google Maps' })).not.toBeInTheDocument()
+
+  await user.click(athleticsToggle)
   const tennisLink = screen.getByRole('link', { name: 'Open Tennis Court in Google Maps' })
   expect(tennisLink).toHaveAttribute('href', 'https://maps.app.goo.gl/DhHkRStSGSjnJjvm6')
   expect(tennisLink).toHaveTextContent('Maps')
@@ -49,18 +58,27 @@ test('expanding a group reveals its Google Maps links with target=_blank', async
   }
 })
 
-test('clicking a building on the SVG map selects it and expands its category without a detail bar', async () => {
+test('clicking a building on the SVG map selects it, pins its popover with a Maps link, and expands its category', async () => {
   const user = userEvent.setup()
   render(<CampusMapPage />)
 
   const map = screen.getByRole('group', { name: 'Interactive De Anza College campus map' })
   const sQuadNode = within(map).getByRole('button', { name: /S Quad Building:/i })
+  await user.hover(sQuadNode)
   await user.click(sQuadNode)
+  await user.unhover(sQuadNode)
 
   expect(sQuadNode).toHaveAttribute('aria-pressed', 'true')
   expect(sQuadNode).toHaveClass('campus-svg-node-selected')
   expect(screen.getByRole('button', { name: /Classroom Quads & Buildings/i })).toHaveAttribute('aria-expanded', 'true')
   expect(screen.queryByRole('link', { name: 'Google Maps' })).not.toBeInTheDocument()
+
+  const popoverLink = within(map).getByRole('link', { name: 'Open S Quad Building in Google Maps (map popover)' })
+  expect(popoverLink).toHaveAttribute('target', '_blank')
+  expect(popoverLink).toHaveAttribute('rel', 'noreferrer')
+
+  await user.click(within(map).getByRole('button', { name: 'Close building details' }))
+  expect(within(map).queryByRole('link', { name: /map popover/i })).not.toBeInTheDocument()
 })
 
 test('searching a room code filters across all categories', async () => {
@@ -111,39 +129,42 @@ test('hovering a sidebar row turns its building dark green without showing the p
   const libraryRowBtn = within(directory).getByRole('button', { name: /De Anza College Library/i })
   const libraryNode = within(map).getByRole('button', { name: /De Anza College Library:/i })
 
-  expect(within(map).queryByText('Click to select')).not.toBeInTheDocument()
+  expect(within(map).queryByRole('link', { name: /map popover/i })).not.toBeInTheDocument()
 
   await user.hover(libraryRowBtn)
   expect(libraryNode).toHaveClass('campus-svg-node-list-hovered')
-  expect(within(map).queryByText('Click to select')).not.toBeInTheDocument()
+  expect(within(map).queryByRole('link', { name: /map popover/i })).not.toBeInTheDocument()
 
   await user.unhover(libraryRowBtn)
   expect(libraryNode).not.toHaveClass('campus-svg-node-list-hovered')
 })
 
-test('hovering a building on the map shows the top pin popover and hides on unhover', async () => {
+test('hovering a building on the map shows the top pin popover with Maps link and hides on unhover', async () => {
   const user = userEvent.setup()
   render(<CampusMapPage />)
 
   const map = screen.getByRole('group', { name: 'Interactive De Anza College campus map' })
   const libraryNode = within(map).getByRole('button', { name: /De Anza College Library:/i })
 
-  expect(within(map).queryByText('Click to select')).not.toBeInTheDocument()
+  expect(within(map).queryByRole('link', { name: /map popover/i })).not.toBeInTheDocument()
 
   await user.hover(libraryNode)
   expect(libraryNode).toHaveClass('campus-svg-node-hovered')
-  expect(within(map).getByText('Click to select')).toBeInTheDocument()
+  expect(within(map).getByRole('link', { name: 'Open De Anza College Library in Google Maps (map popover)' })).toBeInTheDocument()
 
   await user.unhover(libraryNode)
   expect(libraryNode).not.toHaveClass('campus-svg-node-hovered')
-  expect(within(map).queryByText('Click to select')).not.toBeInTheDocument()
+  expect(within(map).queryByRole('link', { name: /map popover/i })).not.toBeInTheDocument()
 })
 
-test('opening a sidebar category selects its first building in dark green and spotlights expanded groups in light green', async () => {
-  const user = userEvent.setup()
+test('opening a sidebar category selects its first building in dark green and spotlights expanded groups in light green', () => {
   render(<CampusMapPage />)
 
-  await user.click(screen.getByRole('button', { name: /Classroom Quads & Buildings/i }))
+  // Collapse Parking & Athletics and toggle Classrooms off then on to test partial-group spotlighting.
+  fireEvent.click(screen.getByRole('button', { name: /Parking & VTA Transit/i }))
+  fireEvent.click(screen.getByRole('button', { name: /Athletics & Fields/i }))
+  fireEvent.click(screen.getByRole('button', { name: /Classroom Quads & Buildings/i }))
+  fireEvent.click(screen.getByRole('button', { name: /Classroom Quads & Buildings/i }))
 
   const map = screen.getByRole('group', { name: 'Interactive De Anza College campus map' })
   const atcNode = within(map).getByRole('button', { name: /Advanced Technology Center:/i })
@@ -157,7 +178,7 @@ test('opening a sidebar category selects its first building in dark green and sp
   expect(flintNode).not.toHaveClass('campus-svg-node-spotlight')
   expect(flintNode).not.toHaveClass('campus-svg-node-dimmed')
 
-  await user.click(screen.getByRole('button', { name: /Student Resources/i }))
+  fireEvent.click(screen.getByRole('button', { name: /Student Resources/i }))
   expect(libraryNode).not.toHaveClass('campus-svg-node-spotlight')
 })
 
@@ -210,6 +231,12 @@ test('mobile viewport starts zoomed in closer around the selected building', () 
     expect(vbW).toBeGreaterThan(350)
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Fit full map' })).toBeEnabled()
+
+    // Mobile keeps only Student Resources expanded by default.
+    expect(screen.getByRole('button', { name: /Student Resources/i })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /Classroom Quads & Buildings/i })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: /Parking & VTA Transit/i })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: /Athletics & Fields/i })).toHaveAttribute('aria-expanded', 'false')
   } finally {
     window.matchMedia = originalMatchMedia
   }
