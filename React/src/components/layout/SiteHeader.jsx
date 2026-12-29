@@ -28,15 +28,14 @@ function hasFocusLeft(event) {
   return Boolean(event.relatedTarget) && !event.currentTarget.contains(event.relatedTarget)
 }
 
-// Links to the sections of one page, each with a short line saying what it is.
+// Links to the sections of one page.
 function SectionLinks({ item, id, className, onNavigate }) {
   return (
     <ul id={id} className={className}>
       {item.sections.map((section) => (
         <li key={section.id}>
           <Link className="nav-section-link" to={sectionLink(item.path, section.id)} onClick={onNavigate}>
-            <span className="nav-section-label">{section.label}</span>{' '}
-            <span className="nav-section-hint">{section.hint}</span>
+            <span className="nav-section-label">{section.label}</span>
           </Link>
         </li>
       ))}

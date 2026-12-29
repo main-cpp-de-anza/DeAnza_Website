@@ -46,7 +46,8 @@ test('the desktop chevron opens and closes a list of real links to the page sect
     'href',
     `${ROUTE_PATHS.transferring}#${SECTION_IDS.transferring.honorsProgram}`,
   )
-  expect(honorsLink()).toHaveTextContent('Get honors recognition on your transcripts')
+  expect(honorsLink()).toHaveTextContent('Honors Program')
+  expect(honorsLink()).not.toHaveTextContent('Get honors recognition on your transcripts')
   await user.click(transferringChevron())
   expect(honorsLink()).not.toBeInTheDocument()
 })

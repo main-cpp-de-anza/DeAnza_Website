@@ -168,7 +168,9 @@
   top: 100%;
   left: -0.85rem;
   z-index: 1000;
-  width: 23rem;
+  width: max-content;
+  min-width: 14rem;
+  max-width: 20rem;
   margin: 0;
   padding: 0.4rem;
   list-style: none;
@@ -192,10 +194,10 @@
   right: 0;
 }
 
-/* SECTION LINK: name plus a short line saying what it is (both menus) */
+/* SECTION LINK: section name (both menus) */
 .nav-section-link {
   display: block;
-  padding: 0.6rem 0.85rem;
+  padding: 0.55rem 0.85rem;
   border-radius: 6px;
   color: var(--ink);
   line-height: 1.4;
@@ -208,20 +210,10 @@
   color: var(--accent);
 }
 
-.nav-section-label,
-.nav-section-hint {
-  display: block;
-}
-
 .nav-section-label {
-  font-size: 1rem;
+  display: block;
+  font-size: 0.95rem;
   font-weight: 600;
-}
-
-.nav-section-hint {
-  margin-top: 0.1rem;
-  color: var(--ink-muted);
-  font-size: var(--text-small);
 }
 
 /* MOBILE MENU */
