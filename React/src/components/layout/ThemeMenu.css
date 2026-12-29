@@ -207,7 +207,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-@container site-header (max-width: 64rem) {
+@container site-header (max-width: 72rem) {
   .theme-controls {
     margin-left: auto;
   }
